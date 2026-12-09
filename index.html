@@ -1,0 +1,3693 @@
+<!doctype html>
+<html lang="id" class="is-loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dashboard Tracing TB CKG</title>
+  <link rel="icon" type="image/png" href="./favicon_f44d1301.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7.2.0/turf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <style>
+    :root {
+      --brand-teal: #007376;
+      --brand-teal-hover: #005d60;
+      --brand-mint: #16AF97;
+      --brand-emerald: #43B178;
+      --brand-cyan: #06B3BC;
+      --brand-amber: #E4872D;
+
+
+      --primary: #007376;
+      --primary-hover: #005d60;
+      --primary-text: #007376;
+      --primary-light: rgba(0, 115, 118, 0.08);
+      --primary-light-hover: rgba(0, 115, 118, 0.14);
+      --primary-border: rgba(0, 115, 118, 0.24);
+      --focus-ring: rgba(0, 115, 118, 0.18);
+
+
+      --emerald-bg: rgba(67, 177, 120, 0.12);
+      --emerald-border: rgba(67, 177, 120, 0.30);
+      --emerald-text: #1f7a4c;
+
+
+      --amber-bg: #fffbeb;
+      --amber-header: #fef3c7;
+      --amber-hover: #fef3c7;
+      --amber-border: #fcd34d;
+      --amber-text: #b45309;
+
+
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #b91c1c;
+
+
+      --bg: #f7fafb;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --surface-zebra: #fafcfd;
+      --header-glass: rgba(255, 255, 255, 0.95);
+      --table-header-bg: #f8fafc;
+      --table-group-bg: #eef7f7;
+      --table-total-group-bg: #eef9f2;
+      --table-total-col-bg: #f8fafc;
+      --table-footer-bg: #e2e8f0;
+      --input-bg: #ffffff;
+
+
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --text-faint: #cbd5e1;
+
+
+      --border: rgba(226, 232, 240, 0.92);
+      --border-strong: #cbd5e1;
+      --sticky-divider: #cbd5e1;
+
+
+      --map-bg: #f8fafc;
+      --map-border: #cbd5e1;
+      --map-empty: #e2e8f0;
+      --map-low: #cceae8;
+
+
+      --overlay-bg: rgba(247, 250, 251, 0.78);
+      --loader-track: #e2e8f0;
+      --loader-accent: #007376;
+
+
+      --checkbox-diameter: 18px;
+      --checkbox-border-radius: 5px;
+      --radius-sm: 8px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+
+
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+
+    html.dark {
+      --primary: #007376;
+      --primary-hover: #06B3BC;
+      --primary-text: #06B3BC;
+      --primary-light: rgba(6, 179, 188, 0.12);
+      --primary-light-hover: rgba(6, 179, 188, 0.20);
+      --primary-border: rgba(6, 179, 188, 0.30);
+      --focus-ring: rgba(6, 179, 188, 0.24);
+
+
+      --emerald-bg: rgba(67, 177, 120, 0.14);
+      --emerald-border: rgba(67, 177, 120, 0.32);
+      --emerald-text: #43B178;
+
+
+      --amber-bg: rgba(228, 135, 45, 0.08);
+      --amber-header: rgba(228, 135, 45, 0.16);
+      --amber-hover: rgba(228, 135, 45, 0.15);
+      --amber-border: rgba(228, 135, 45, 0.35);
+      --amber-text: #fbbf24;
+
+
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(248, 113, 113, 0.32);
+      --danger-text: #fca5a5;
+
+
+      --bg: #020617;
+      --surface: #0f172a;
+      --surface-subtle: #1e293b;
+      --surface-hover: #1e293b;
+      --surface-zebra: #131c31;
+      --header-glass: rgba(15, 23, 42, 0.95);
+      --table-header-bg: #1e293b;
+      --table-group-bg: #0f2b2e;
+      --table-total-group-bg: #112a22;
+      --table-total-col-bg: #162033;
+      --table-footer-bg: #1e293b;
+      --input-bg: #0f172a;
+
+
+      --text-main: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-faint: #475569;
+
+
+      --border: #1e293b;
+      --border-strong: #334155;
+      --sticky-divider: #334155;
+
+
+      --map-bg: #091122;
+      --map-border: #334155;
+      --map-empty: #1e293b;
+      --map-low: #134e4a;
+
+
+      --overlay-bg: rgba(2, 6, 23, 0.80);
+      --loader-track: #1e293b;
+      --loader-accent: #06B3BC;
+      color-scheme: dark;
+    }
+
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+
+    html {
+      scrollbar-gutter: stable;
+    }
+
+
+    body {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: clip;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+
+    html.is-loading,
+    html.is-loading body {
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+
+    /* ==========================================================================
+       Full-Screen Loading Overlay
+       ========================================================================== */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--overlay-bg);
+      -webkit-backdrop-filter: blur(10px) saturate(135%);
+      backdrop-filter: blur(10px) saturate(135%);
+      touch-action: none;
+      overscroll-behavior: none;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+
+    .loading-overlay.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+
+    .loader {
+      width: 44px;
+      height: 44px;
+      border: 4px solid var(--loader-track);
+      border-top-color: var(--loader-accent);
+      border-radius: 50%;
+      display: inline-block;
+      will-change: transform;
+      animation: rotation 0.85s linear infinite;
+    }
+
+
+    @keyframes rotation {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+
+    /* ==========================================================================
+       Sticky Top Header Shell (mongrc Navigation Pattern + Hamburger Drawer)
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--header-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 2px solid var(--brand-teal);
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+
+    html.dark .site-header {
+      border-top-color: var(--brand-cyan);
+    }
+
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      min-width: 0;
+    }
+
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+
+    .brand-lockup:hover .brand-logo {
+      transform: scale(1.04);
+    }
+
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+
+    .brand-title {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-main);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+
+    .brand-accent {
+      color: var(--brand-teal);
+    }
+
+
+    html.dark .brand-accent {
+      color: var(--brand-cyan);
+    }
+
+
+    .brand-subtitle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      line-height: 1.25;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+
+    .brand-subtitle::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand-emerald);
+      box-shadow: 0 0 0 3px var(--emerald-bg);
+      flex-shrink: 0;
+    }
+
+
+    /* Header Actions Cluster (Desktop) */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+
+    /* Language Toggle in Header */
+    .lang-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 6px 11px 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+
+    .lang-toggle-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary-text);
+    }
+
+
+    .lang-flag-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: block;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.12);
+    }
+
+
+    html.dark .lang-flag-icon {
+      box-shadow: 0 0 0 1px rgba(241, 245, 249, 0.18);
+    }
+
+
+    .lang-code-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      line-height: 1;
+    }
+
+
+    .lang-code-text .is-inactive {
+      opacity: 0.45;
+      font-weight: 500;
+    }
+
+
+    /* Segmented Sun / Moon Theme Toggle */
+    .theme-toggle-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      flex-shrink: 0;
+    }
+
+
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+
+    .theme-toggle-btn:hover {
+      color: var(--text-main);
+    }
+
+
+    .theme-toggle-btn.is-active {
+      background: var(--surface);
+      color: var(--primary-text);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+
+    html.dark .theme-toggle-btn.is-active {
+      background: #334155;
+      color: var(--brand-cyan);
+    }
+
+
+    button.refresh-btn,
+    button.nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      min-height: 36px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+
+
+    button.refresh-btn {
+      background: var(--brand-teal);
+      color: #ffffff;
+      border: 1px solid var(--brand-teal);
+    }
+
+
+    button.refresh-btn:hover:not(:disabled) {
+      background: var(--brand-teal-hover);
+      border-color: var(--brand-teal-hover);
+    }
+
+
+    html.dark button.refresh-btn:hover:not(:disabled) {
+      background: var(--brand-cyan);
+      border-color: var(--brand-cyan);
+      color: #020617;
+    }
+
+
+    button.refresh-btn:disabled,
+    button.nav-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+
+    button.nav-btn {
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      padding: 6px 12px;
+    }
+
+
+    button.nav-btn:hover:not(:disabled) {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary-text);
+    }
+
+
+    .refresh-svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+
+    button.refresh-btn:hover:not(:disabled) .refresh-svg {
+      transform: rotate(180deg);
+    }
+
+
+    button.refresh-btn:disabled .refresh-svg {
+      animation: spin 0.75s linear infinite;
+    }
+
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+
+    /* Mobile / Tablet Hamburger Toggle Button */
+    .hamburger-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-main);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+
+    .hamburger-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary-text);
+    }
+
+
+    .hamburger-btn[aria-expanded="true"] {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary-text);
+    }
+
+
+    .hamburger-btn .icon-close {
+      display: none;
+    }
+
+
+    .hamburger-btn[aria-expanded="true"] .icon-menu {
+      display: none;
+    }
+
+
+    .hamburger-btn[aria-expanded="true"] .icon-close {
+      display: block;
+    }
+
+
+    /* Mobile / Tablet Floating Popover Menu (mongrc Style) */
+    .header-menu-wrap {
+      position: relative;
+      display: none;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .mobile-header-drawer {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: max-content;
+      min-width: 224px;
+      max-width: calc(100vw - 24px);
+      z-index: 60;
+      background: var(--header-glass);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: 0 20px 38px -10px rgba(15, 23, 42, 0.18), 0 6px 14px -4px rgba(15, 23, 42, 0.08);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-6px) scale(0.97);
+      transform-origin: top right;
+      transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+                  visibility 0.18s ease;
+    }
+
+    html.dark .mobile-header-drawer {
+      background: rgba(15, 23, 42, 0.96);
+      border-color: var(--border-strong);
+      box-shadow: 0 22px 44px -10px rgba(2, 6, 23, 0.78), 0 0 0 1px rgba(6, 179, 188, 0.14);
+    }
+
+    .mobile-header-drawer.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .drawer-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .drawer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 5px 4px;
+      background: transparent;
+      border: none;
+    }
+
+    .drawer-row-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    .drawer-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .drawer-actions .nav-btn,
+    .drawer-actions .refresh-btn {
+      width: 100%;
+      min-height: 36px;
+      justify-content: flex-start;
+      gap: 8px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      white-space: nowrap;
+      border-radius: var(--radius-sm);
+    }
+
+
+    /* ==========================================================================
+       Main Workspace Shell & Sidebar
+       ========================================================================== */
+    .page-shell {
+      flex: 1 0 auto;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 28px;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+
+    aside,
+    .card-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+
+    aside {
+      position: sticky;
+      top: 80px;
+      padding: 16px;
+      z-index: 20;
+    }
+
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+      margin: 0 0 12px;
+    }
+
+
+    aside .panel-title {
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+
+
+    aside label {
+      display: block;
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 12px 0 5px;
+    }
+
+
+    .sidebar-footnote {
+      margin: 14px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+
+    /* Searchable Combobox & Text Inputs (mongrc Input Geometry) */
+    .combo {
+      position: relative;
+      width: 100%;
+    }
+
+
+    .combo-control {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+
+    .combo-input,
+    .search-input {
+      width: 100%;
+      min-height: 36px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-family: inherit;
+      font-weight: 500;
+      color: var(--text-main);
+      background: var(--input-bg);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      min-width: 0;
+    }
+
+
+    .combo-input {
+      padding-right: 30px;
+      font-weight: 600;
+      text-overflow: ellipsis;
+    }
+
+
+    .combo-input.is-national {
+      color: var(--emerald-text);
+      font-weight: 700;
+    }
+
+
+    #provinceCombo .combo-option.is-all {
+      color: var(--emerald-text);
+    }
+
+
+    .combo-input:hover:not(:disabled),
+    .search-input:hover:not(:disabled) {
+      border-color: var(--primary-border);
+    }
+
+
+    .combo-input:focus,
+    .search-input:focus {
+      border-color: var(--primary-text);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+
+    .combo-input:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      background: var(--surface-subtle);
+    }
+
+
+    .combo-chevron {
+      position: absolute;
+      right: 9px;
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+      color: var(--text-muted);
+      transition: transform 0.18s ease, color 0.15s ease;
+    }
+
+
+    .combo.open .combo-chevron {
+      transform: rotate(180deg);
+      color: var(--primary-text);
+    }
+
+
+    .combo-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      max-height: 240px;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: 0 12px 28px -6px rgba(2, 6, 23, 0.22);
+      z-index: 100;
+      padding: 4px;
+      display: none;
+    }
+
+
+    html.dark .combo-menu {
+      box-shadow: 0 14px 32px -6px rgba(2, 6, 23, 0.72);
+    }
+
+
+    .combo.open .combo-menu {
+      display: block;
+    }
+
+
+    .combo-option {
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+
+    .combo-option:hover,
+    .combo-option.active {
+      background: var(--surface-hover);
+      color: var(--text-main);
+    }
+
+
+    .combo-option.selected {
+      background: var(--primary-light);
+      color: var(--primary-text);
+      font-weight: 700;
+    }
+
+
+    .combo-option.is-all {
+      font-weight: 700;
+      color: var(--primary-text);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 3px;
+      padding-bottom: 8px;
+    }
+
+
+    .combo-empty {
+      padding: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+
+    /* ==========================================================================
+       Main Analytical Content
+       ========================================================================== */
+    main {
+      min-width: 0;
+    }
+
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+      align-items: stretch;
+    }
+
+
+    .hero-grid > .card-panel {
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 18px;
+    }
+
+
+    /* KPI Cards (mongrc Single-Elevation Aesthetic) */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--brand-teal);
+      border-radius: var(--radius-lg);
+      padding: 11px 14px;
+      min-height: 78px;
+      min-width: 0;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+
+    html.dark .kpi-card {
+      border-left-color: var(--brand-cyan);
+    }
+
+
+    .kpi-card:hover {
+      border-color: var(--primary-border);
+    }
+
+
+    .kpi-card.highlight {
+      grid-column: span 2;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 15px 18px;
+      min-height: 88px;
+      border-left-width: 4px;
+      border-color: var(--primary-border);
+      background: linear-gradient(135deg, var(--primary-light) 0%, var(--surface) 65%);
+    }
+
+
+    .kpi-card:nth-child(2),
+    .kpi-card:nth-child(4) {
+      border-left-color: var(--brand-cyan);
+    }
+
+
+    .kpi-card:nth-child(3) {
+      border-left-color: var(--brand-mint);
+    }
+
+
+    .kpi-card:nth-child(5),
+    .kpi-card:nth-child(6) {
+      border-left-color: var(--brand-emerald);
+    }
+
+
+    .kpi-card:nth-child(7) {
+      border-left-color: var(--brand-amber);
+    }
+
+
+    .kpi-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+
+    .kpi-card.highlight .kpi-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+
+    .kpi-value {
+      display: block;
+      width: 100%;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(17px, 1.35vw, 21px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      text-align: right;
+      line-height: 1.15;
+    }
+
+
+    .kpi-card.highlight .kpi-value {
+      width: auto;
+      margin-top: 0;
+      font-size: clamp(22px, 2vw, 28px);
+      font-weight: 800;
+      color: var(--primary-text);
+    }
+
+
+    .kpi-card:nth-child(7) .kpi-value {
+      color: var(--amber-text);
+    }
+
+
+    /* Secondary Panels (Ranking & Target) */
+    .panels {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+
+    .card-panel {
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      min-width: 0;
+    }
+
+
+    .bar {
+      height: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 5px 0 12px;
+    }
+
+
+    .bar i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand-cyan), var(--brand-mint), var(--brand-teal));
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+
+    #target .bar i {
+      background: linear-gradient(90deg, #fbbf24, var(--brand-amber));
+    }
+
+
+    .line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+
+    .line b {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+
+    /* Map Container */
+    .map-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+
+    .map-head .panel-title {
+      margin: 0;
+    }
+
+
+    .map-head-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+
+    .map-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--primary-light);
+      color: var(--primary-text);
+      border: 1px solid var(--primary-border);
+    }
+
+
+    .map-reset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+
+    .map-reset-btn:hover:not(:disabled) {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary-text);
+    }
+
+
+    .map-reset-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+
+    .map-reset-btn svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+
+
+    #map,
+    #map.leaflet-container {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 290px;
+      min-height: 290px;
+      background: var(--map-bg);
+      z-index: 0;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      cursor: default;
+      touch-action: pan-y;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+
+    #map.leaflet-grab,
+    #map.leaflet-dragging .leaflet-grab {
+      cursor: default;
+    }
+
+
+    .leaflet-container .leaflet-interactive:focus {
+      outline: none;
+    }
+
+
+    .map-note {
+      display: block;
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+
+    .map-legend {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+
+    .map-legend i {
+      display: inline-block;
+      width: 105px;
+      height: 8px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--map-low), var(--brand-mint), var(--brand-teal));
+      border: 1px solid var(--primary-border);
+    }
+
+
+    html.dark .leaflet-control-attribution {
+      background: rgba(15, 23, 42, 0.88);
+      color: var(--text-muted);
+    }
+
+
+    html.dark .leaflet-control-attribution a {
+      color: var(--brand-cyan);
+    }
+
+
+    html.dark .leaflet-tooltip {
+      background: var(--surface);
+      color: var(--text-main);
+      border-color: var(--border-strong);
+      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.5);
+    }
+
+
+    #ranking {
+      max-height: 280px;
+      padding-right: 6px;
+    }
+
+
+    .target-pct {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--amber-text);
+      margin: 8px 0;
+      letter-spacing: -0.02em;
+      text-align: center;
+    }
+
+
+    .target-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 8px 0 10px;
+    }
+
+
+    .target-stat {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+    }
+
+
+    .target-stat small {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+
+    .target-stat b {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+
+    .panel-footnote {
+      display: block;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+
+    /* ==========================================================================
+       Regional Breakdown Table & Column Toggle Pills (mongrc Data Grid)
+       ========================================================================== */
+    .tabletop {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+
+    .tabletop .panel-title {
+      margin-bottom: 2px;
+    }
+
+
+    .table-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+
+    .table-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 1 390px;
+      max-width: 100%;
+    }
+
+
+    .table-actions .search-input {
+      flex: 1 1 auto;
+      min-width: 170px;
+      min-height: 36px;
+    }
+
+
+    #resetFilters {
+      flex: 0 0 auto;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+
+    #resetFilters:hover:not(:disabled) {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary-text);
+    }
+
+
+    .tablecount {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 12px 0 8px;
+    }
+
+
+    .col-toggles {
+      display: grid;
+      grid-template-columns: auto repeat(5, minmax(0, 1fr));
+      gap: 8px 10px;
+      align-items: stretch;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+
+    .col-toggles-title {
+      grid-column: 1;
+      grid-row: 1;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding-top: 8px;
+      padding-right: 4px;
+      white-space: nowrap;
+    }
+
+
+    /* mongrc Animated Checkbox Pill (.checkbox-wrapper-15) */
+    .checkbox-wrapper-15 {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+
+    .checkbox-wrapper-15 .inp-cbx {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+
+
+    .checkbox-wrapper-15 .inp-cbx:focus-visible + .cbx {
+      outline: 2px solid var(--primary-text);
+      outline-offset: 2px;
+    }
+
+
+    .checkbox-wrapper-15 .cbx {
+      -webkit-user-select: none;
+      user-select: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      width: 100%;
+      min-width: 0;
+      min-height: 34px;
+      height: 100%;
+      padding: 5px 9px 5px 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+
+
+    .checkbox-wrapper-15 .cbx:hover {
+      border-color: var(--primary-border);
+      background: var(--primary-light);
+    }
+
+
+    .checkbox-wrapper-15 .inp-cbx:checked + .cbx {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+    }
+
+
+    .checkbox-wrapper-15 .cbx span {
+      display: inline-block;
+      vertical-align: middle;
+      transform: translate3d(0, 0, 0);
+    }
+
+
+    .checkbox-wrapper-15 .cbx span:first-child {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      border-radius: var(--checkbox-border-radius);
+      transform: scale(1);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+
+
+    .checkbox-wrapper-15 .cbx span:first-child svg {
+      position: absolute;
+      z-index: 1;
+      top: 3px;
+      left: 2.5px;
+      width: 9px;
+      height: 7px;
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 16px;
+      stroke-dashoffset: 16px;
+      transition: all 0.22s ease;
+      transition-delay: 0.06s;
+    }
+
+
+    .checkbox-wrapper-15 .cbx span:first-child:before {
+      content: "";
+      width: 100%;
+      height: 100%;
+      background: var(--brand-teal);
+      display: block;
+      transform: scale(0);
+      opacity: 1;
+      border-radius: var(--checkbox-border-radius);
+    }
+
+
+    .checkbox-wrapper-15 .cbx span:last-child {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin-left: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      color: var(--text-secondary);
+      transition: color 0.15s ease;
+    }
+
+
+    .checkbox-wrapper-15 .cbx:hover span:first-child {
+      border-color: var(--primary-text);
+    }
+
+
+    .checkbox-wrapper-15 .inp-cbx:checked + .cbx span:first-child {
+      border-color: var(--brand-teal);
+      background: var(--brand-teal);
+      animation: check-15 0.35s ease;
+    }
+
+
+    html.dark .checkbox-wrapper-15 .inp-cbx:checked + .cbx span:first-child {
+      border-color: var(--brand-cyan);
+      background: var(--brand-cyan);
+    }
+
+
+    html.dark .checkbox-wrapper-15 .cbx span:first-child svg {
+      stroke: #020617;
+    }
+
+
+    .checkbox-wrapper-15 .inp-cbx:checked + .cbx span:first-child svg {
+      stroke-dashoffset: 0;
+    }
+
+
+    .checkbox-wrapper-15 .inp-cbx:checked + .cbx span:first-child:before {
+      transform: scale(1.85);
+      opacity: 0;
+      transition: all 0.35s ease;
+    }
+
+
+    .checkbox-wrapper-15 .inp-cbx:checked + .cbx span:last-child {
+      color: var(--primary-text);
+      font-weight: 600;
+    }
+
+
+    @keyframes check-15 {
+      50% { transform: scale(1.12); }
+    }
+
+
+    .scroll {
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      max-height: 460px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+
+    #ranking.scroll {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+
+    table.data-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+      font-size: 12px;
+    }
+
+
+    table.data-table th,
+    table.data-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+
+    table.data-table th:last-child,
+    table.data-table td:last-child {
+      border-right: none;
+    }
+
+
+    table.data-table td {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+
+    table.data-table td.col-text {
+      text-align: left;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      color: var(--text-main);
+      white-space: normal;
+      line-height: 1.3;
+      min-width: 140px;
+    }
+
+
+    table.data-table th {
+      position: sticky;
+      top: 0;
+      background-color: var(--table-header-bg);
+      z-index: 2;
+      padding: 0;
+      vertical-align: middle;
+      text-align: center;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+
+    table.data-table th.col-text {
+      min-width: 142px;
+      text-align: left;
+    }
+
+
+    /* Sticky First Column (Provinsi) */
+    table.data-table th.sticky-col-1,
+    table.data-table td.sticky-col-1 {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      border-right: 2px solid var(--sticky-divider);
+    }
+
+
+    table.data-table td.sticky-col-1 {
+      background: var(--surface);
+      font-weight: 600;
+    }
+
+
+    table.data-table th.sticky-col-1 {
+      z-index: 4;
+      background: var(--table-header-bg);
+    }
+
+
+    table.data-table tbody tr:nth-child(even) td,
+    table.data-table tbody tr:nth-child(even) td.sticky-col-1 {
+      background-color: var(--surface-zebra);
+    }
+
+
+    table.data-table tbody tr:hover td,
+    table.data-table tbody tr:hover td.sticky-col-1 {
+      background-color: var(--primary-light);
+    }
+
+
+    button.sort {
+      margin: 0;
+      width: 100%;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 12px;
+      border: 0;
+      border-radius: 0;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+
+    th.col-text button.sort {
+      justify-content: flex-start;
+      text-align: left;
+    }
+
+
+    button.sort:hover:not(:disabled) {
+      background-color: var(--surface-hover);
+      color: var(--primary-text);
+    }
+
+
+    button.sort span {
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-size: 10px;
+    }
+
+
+    th[aria-sort="ascending"],
+    th[aria-sort="descending"] {
+      background-color: var(--primary-light);
+    }
+
+
+    th[aria-sort="ascending"] button.sort,
+    th[aria-sort="descending"] button.sort,
+    th[aria-sort="ascending"] button.sort span,
+    th[aria-sort="descending"] button.sort span {
+      color: var(--primary-text);
+    }
+
+
+    footer {
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 8px 24px 24px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+
+    /* ==========================================================================
+       Responsive Breakpoints
+       ========================================================================== */
+    @media (max-width: 1180px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+
+    /* Collapse all top-right header controls into hamburger menu on Tablet & Mobile */
+    @media (max-width: 991px) {
+      .header-inner {
+        padding: 0 16px;
+        height: 58px;
+      }
+      .header-actions {
+        display: none;
+      }
+      .header-menu-wrap,
+      .hamburger-btn {
+        display: inline-flex;
+      }
+      .page-shell,
+      .panels {
+        grid-template-columns: 1fr;
+      }
+      .page-shell {
+        padding: 16px;
+      }
+      aside {
+        position: static;
+      }
+      .col-toggles {
+        grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      }
+      .col-toggles-title {
+        grid-column: 1 / -1;
+        padding-top: 0;
+      }
+      .checkbox-wrapper-15 {
+        grid-column: auto !important;
+        grid-row: auto !important;
+      }
+      footer {
+        padding: 6px 16px 20px;
+      }
+    }
+
+
+    @media (max-width: 600px) {
+      .brand-title {
+        font-size: 15.5px;
+      }
+      .brand-logo {
+        width: 30px;
+        height: 30px;
+      }
+      .page-shell {
+        padding: 12px;
+      }
+      .table-actions {
+        flex: 1 1 100%;
+      }
+      .table-actions .search-input {
+        min-width: 0;
+      }
+      .kpi-card.highlight {
+        padding: 13px 14px;
+        min-height: 78px;
+      }
+      .kpi-card.highlight .kpi-value {
+        font-size: 21px;
+      }
+      table.data-table th.sticky-col-1,
+      table.data-table td.sticky-col-1 {
+        min-width: 124px;
+      }
+    }
+
+
+    @media (prefers-reduced-motion: reduce) {
+      *:not(.loader):not(.refresh-svg),
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+  <script>
+    if (localStorage.getItem('tb_ckg_theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+</head>
+<body>
+  <!-- Full-Screen Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" aria-label="Memuat data">
+    <span class="loader" aria-hidden="true"></span>
+  </div>
+
+
+  <!-- Sticky Glassmorphic Top Header (mongrc Shell) -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <div class="brand-lockup">
+          <img src="./favicon_f44d1301.png" alt="Logo Dashboard Tracing TB CKG" class="brand-logo">
+          <div class="brand-text">
+            <h1 id="headerTitle" class="brand-title">Dashboard Tracing TB <span class="brand-accent">CKG</span></h1>
+            <small id="date" class="brand-subtitle">Memuat data...</small>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Desktop Top-Right Actions -->
+      <div class="header-actions">
+        <button id="langToggle" type="button" class="lang-toggle-btn" aria-label="Ganti bahasa ke English (EN)" title="Ganti bahasa ke English (EN)">
+          <span id="langFlag" aria-hidden="true"></span>
+          <span id="langCode" class="lang-code-text"></span>
+        </button>
+
+
+        <div class="theme-toggle-group" role="group" aria-label="Mode tampilan">
+          <button type="button" class="theme-toggle-btn" data-theme-target="light" title="Mode terang" aria-label="Mode terang">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </button>
+          <button type="button" class="theme-toggle-btn" data-theme-target="dark" title="Mode gelap" aria-label="Mode gelap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+        </div>
+
+
+        <button id="download" type="button" class="nav-btn" title="Unduh file Excel (.xlsx)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="downloadLabel">Download XLSX</span>
+        </button>
+
+
+        <button id="refresh" type="button" class="refresh-btn">
+          <svg class="refresh-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 16h5v5"></path>
+          </svg>
+          <span id="refreshLabel">Muat ulang data</span>
+        </button>
+      </div>
+
+
+      <!-- Mobile / Tablet Hamburger Toggle & Floating Popover Menu -->
+      <div class="header-menu-wrap">
+        <button id="headerMenuBtn" type="button" class="hamburger-btn" aria-expanded="false" aria-controls="headerDrawer" aria-haspopup="true" aria-label="Buka menu navigasi">
+          <svg class="icon-menu" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+          </svg>
+          <svg class="icon-close" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+
+        <div id="headerDrawer" class="mobile-header-drawer" role="menu" aria-hidden="true">
+          <div class="drawer-grid">
+            <div class="drawer-row">
+              <span id="drawerLangLabel" class="drawer-row-label">Bahasa</span>
+              <button id="langToggleMobile" type="button" class="lang-toggle-btn" aria-label="Ganti bahasa ke English (EN)">
+                <span id="langFlagMobile" aria-hidden="true"></span>
+                <span id="langCodeMobile" class="lang-code-text"></span>
+              </button>
+            </div>
+
+            <div class="drawer-row">
+              <span id="drawerThemeLabel" class="drawer-row-label">Mode Tampilan</span>
+              <div class="theme-toggle-group" role="group" aria-label="Mode tampilan">
+                <button type="button" class="theme-toggle-btn" data-theme-target="light" title="Mode terang" aria-label="Mode terang">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                  </svg>
+                </button>
+                <button type="button" class="theme-toggle-btn" data-theme-target="dark" title="Mode gelap" aria-label="Mode gelap">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="drawer-divider" role="separator"></div>
+
+            <div class="drawer-actions">
+              <button id="downloadMobile" type="button" class="nav-btn" role="menuitem">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span id="downloadLabelMobile">Download XLSX</span>
+              </button>
+
+              <button id="refreshMobile" type="button" class="refresh-btn" role="menuitem">
+                <svg class="refresh-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                  <path d="M16 16h5v5"></path>
+                </svg>
+                <span id="refreshLabelMobile">Muat ulang data</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+
+  <div class="page-shell">
+    <aside>
+      <h2 id="filterHeading" class="panel-title">Filter data</h2>
+      <label id="provinceLabel" for="provinceInput">Provinsi</label>
+      <div class="combo" id="provinceCombo">
+        <div class="combo-control">
+          <input id="provinceInput" class="combo-input" type="text" autocomplete="off" placeholder="Cari provinsi..." role="combobox" aria-expanded="false" aria-autocomplete="list">
+          <svg class="combo-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+        </div>
+        <div class="combo-menu" role="listbox"></div>
+      </div>
+
+
+      <label id="districtLabel" for="districtInput">Kabupaten/Kota</label>
+      <div class="combo" id="districtCombo">
+        <div class="combo-control">
+          <input id="districtInput" class="combo-input" type="text" autocomplete="off" placeholder="Cari kabupaten/kota..." role="combobox" aria-expanded="false" aria-autocomplete="list">
+          <svg class="combo-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+        </div>
+        <div class="combo-menu" role="listbox"></div>
+      </div>
+
+
+      <label id="groupLabel" for="groupInput">Populasi</label>
+      <div class="combo" id="groupCombo">
+        <div class="combo-control">
+          <input id="groupInput" class="combo-input" type="text" autocomplete="off" placeholder="Cari populasi..." role="combobox" aria-expanded="false" aria-autocomplete="list">
+          <svg class="combo-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+        </div>
+        <div class="combo-menu" role="listbox"></div>
+      </div>
+
+
+      <label id="metricLabel" for="metricInput">Indikator peta / peringkat</label>
+      <div class="combo" id="metricCombo">
+        <div class="combo-control">
+          <input id="metricInput" class="combo-input" type="text" autocomplete="off" placeholder="Cari indikator..." role="combobox" aria-expanded="false" aria-autocomplete="list">
+          <svg class="combo-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+        </div>
+        <div class="combo-menu" role="listbox"></div>
+      </div>
+
+
+      <p id="sidebarNote" class="sidebar-footnote">Rasio dihitung dari jumlah pembilang dan penyebut. Target tersedia pada tingkat provinsi.</p>
+    </aside>
+
+
+    <main>
+      <div class="hero-grid">
+        <section class="card-panel">
+          <div class="map-head">
+            <h2 id="mapHeading" class="panel-title">Distribusi</h2>
+            <div class="map-head-right">
+              <span id="mapBadge" class="map-badge">NASIONAL</span>
+              <button id="resetMap" type="button" class="map-reset-btn" title="Reset pilihan peta">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 10a7 7 0 1 0 2.05-4.95L3 7"/>
+                  <path d="M3 3v4h4"/>
+                </svg>
+                <span id="resetMapLabel">Reset</span>
+              </button>
+            </div>
+          </div>
+          <div id="map">Memuat peta...</div>
+          <div id="mapLegend" class="map-legend"></div>
+          <small id="mapNote" class="map-note" aria-live="polite">Klik wilayah pada peta untuk menyoroti ringkasan indikator.</small>
+        </section>
+
+
+        <div class="cards" id="cards"></div>
+      </div>
+
+
+      <div class="panels">
+        <section class="card-panel">
+          <h2 id="rankingHeading" class="panel-title">Peringkat wilayah</h2>
+          <div class="scroll" id="ranking"></div>
+        </section>
+
+
+        <section class="card-panel">
+          <h2 id="targetHeading" class="panel-title">Capaian target tracing</h2>
+          <div id="target"></div>
+          <small id="targetNote" class="panel-footnote">Sumber: Capaian Lokus; seluruh populasi sesuai definisi sumber.</small>
+        </section>
+      </div>
+
+
+      <section class="card-panel">
+        <div class="tabletop">
+          <div>
+            <h2 id="tableHeading" class="panel-title">Rincian wilayah</h2>
+            <small id="tableSubheading" class="table-sub">Klik judul kolom untuk mengurutkan data.</small>
+          </div>
+          <div class="table-actions">
+            <input id="search" class="search-input" type="search" placeholder="Cari provinsi / kabupaten..." aria-label="Cari wilayah">
+            <button id="resetFilters" type="button">Reset filter</button>
+          </div>
+        </div>
+        <p id="tablecount" class="tablecount"></p>
+        <div id="columnToggles" class="col-toggles" aria-label="Tampilkan atau sembunyikan kolom"></div>
+        <div class="scroll" id="table"></div>
+      </section>
+    </main>
+  </div>
+
+
+  <footer>dashboard-tb-ckg v0.1 (initial-release) &#9642; GeoJSON &#9642; GoogleScript</footer>
+
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycby-K0xaIFCQtK-YLdkROMZ-k_v51aLFo5f3Y0N7mptFzoLC7e-2xv_mpILc1NfYPnk2/exec';
+    const RELATION_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1OdGIng8-62Nm8NwNUm3wOT_GVBsMjad03e23Vftuc7M/gviz/tq?tqx=out:csv&gid=0';
+
+
+    const ADM1_URLS = [
+      'https://raw.githubusercontent.com/denyherianto/indonesia-geojson-topojson-maps-with-38-provinces/main/GeoJSON/indonesia-38-provinces.geojson',
+      'https://cdn.jsdelivr.net/gh/denyherianto/indonesia-geojson-topojson-maps-with-38-provinces@main/GeoJSON/indonesia-38-provinces.geojson'
+    ];
+
+
+    const FLAG_SVGS = {
+      id: '<svg class="lang-flag-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><clipPath id="flag-clip-id"><circle cx="16" cy="16" r="16"/></clipPath><g clip-path="url(#flag-clip-id)"><rect width="32" height="16" y="0" fill="#CE1126"/><rect width="32" height="16" y="16" fill="#FFFFFF"/></g></svg>',
+      en: '<svg class="lang-flag-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><clipPath id="flag-clip-en"><circle cx="16" cy="16" r="16"/></clipPath><g clip-path="url(#flag-clip-en)"><rect width="32" height="32" fill="#012169"/><path d="M0,0 L32,32 M32,0 L0,32" stroke="#FFFFFF" stroke-width="6"/><path d="M0,0 L32,32 M32,0 L0,32" stroke="#C8102E" stroke-width="3.2"/><path d="M16,0 V32 M0,16 H32" stroke="#FFFFFF" stroke-width="10"/><path d="M16,0 V32 M0,16 H32" stroke="#C8102E" stroke-width="6"/></g></svg>'
+    };
+
+
+    const I18N = {
+      id: {
+        pageTitle: 'Dashboard Tracing TB CKG',
+        headerTitleHtml: 'Dashboard Tracing TB <span class="brand-accent">CKG</span>',
+        headerTitlePlain: 'Dashboard Tracing TB Terintegrasi CKG',
+        loadingData: 'Memuat data...',
+        loadingLatest: 'Memuat data terbaru...',
+        loadingMap: 'Memuat peta...',
+        loadingBoundaries: 'Memuat batas wilayah...',
+        langToggleTitle: 'Ganti bahasa ke English (EN)',
+        drawerLangLabel: 'Bahasa',
+        drawerThemeLabel: 'Mode Tampilan',
+        menuOpenLabel: 'Buka menu navigasi',
+        menuCloseLabel: 'Tutup menu navigasi',
+        filterHeading: 'Filter data',
+        provinceLabel: 'Provinsi',
+        provincePlaceholder: 'Cari provinsi...',
+        nationalOption: '• NASIONAL',
+        nationalBadge: 'NASIONAL',
+        districtLabel: 'Kabupaten/Kota',
+        districtPlaceholder: 'Cari kabupaten/kota...',
+        allDistrictsOption: 'Semua kabupaten/kota',
+        groupLabel: 'Populasi',
+        groupPlaceholder: 'Cari populasi...',
+        metricLabel: 'Indikator peta / peringkat',
+        metricPlaceholder: 'Cari indikator...',
+        downloadBtn: 'Download XLSX',
+        downloadTitle: 'Unduh file Excel (.xlsx)',
+        preparingDownload: 'Menyiapkan...',
+        refreshBtn: 'Muat ulang data',
+        sidebarNote: 'Rasio dihitung dari jumlah pembilang dan penyebut. Target tersedia pada tingkat provinsi.',
+        mapHeading: 'Distribusi',
+        resetMapBtn: 'Reset',
+        resetMapTitle: 'Reset pilihan peta',
+        mapNoteInitial: 'Klik wilayah pada peta untuk menyoroti ringkasan indikator.',
+        mapNoteClickProv: 'Klik provinsi pada peta untuk melihat angka ringkasan. ',
+        mapNoteClickDist: 'Klik kabupaten/kota pada peta untuk melihat angka ringkasan. ',
+        mapMatchedText: (m, v) => `${m} dari ${v} wilayah data cocok dengan batas peta.`,
+        mapUnmatchedPrefix: ' Belum cocok: ',
+        mapLegendSuffix: '- Abu-abu: data tidak tersedia / nama tidak cocok',
+        mapUnavailable: msg => `Peta tidak tersedia: ${msg}. Gunakan tabel rincian wilayah.`,
+        leafletUnavailable: 'Leaflet tidak tersedia. Periksa koneksi internet.',
+        rankingHeading: 'Peringkat wilayah',
+        targetHeading: 'Capaian target tracing',
+        targetNote: 'Sumber: Capaian Lokus; seluruh populasi sesuai definisi sumber.',
+        targetDistrictUnavailable: 'Target kabupaten/kota tidak tersedia.',
+        targetLocus: 'Target lokus',
+        targetPeople: 'Target orang',
+        targetRealization: 'Realisasi',
+        targetAchievement: 'Capaian terhadap target',
+        tableHeading: 'Rincian wilayah',
+        tableSubheading: 'Klik judul kolom untuk mengurutkan data.',
+        searchPlaceholder: 'Cari provinsi / kabupaten...',
+        searchAria: 'Cari wilayah',
+        resetFiltersBtn: 'Reset filter',
+        tableCount: n => `${n} wilayah ditampilkan`,
+        columnsTitle: 'Kolom:',
+        comboEmpty: 'Tidak ada hasil yang cocok',
+        colProvince: 'Provinsi',
+        colDistrict: 'Kabupaten/Kota',
+        groups: {
+          t: 'Total (Kontak + Populasi Berisiko)',
+          c: 'Kontak serumah dan erat',
+          r: 'Populasi berisiko'
+        },
+        defLabels: {
+          c: ['Kasus indeks', 'Kontak ditracing', 'Rontgen toraks', 'Terduga TB', 'Diagnosis TB', 'Sakit TB', 'Memulai TPT'],
+          r: ['Populasi ditracing', 'Riwayat kontak TB', 'Rontgen toraks', 'Terduga TB', 'Diagnosis TCM', 'Diagnosis TB', 'Sakit TB', 'Mendapat TPT'],
+          t: ['Total dilakukan tracing', 'Total rontgen toraks', 'Total terduga TB', 'Total diperiksa diagnosis TB', 'Total sakit TB', 'Total mendapat/ memulai TPT']
+        },
+        shortTableLabels: {
+          c: ['Kasus Indeks', 'Kontak Ditracing', 'Rontgen Toraks', 'Terduga TB', 'Diagnosis TB', 'Sakit TB', 'Mulai TPT'],
+          r: ['Ditracing', 'Riwayat Kontak', 'Rontgen Toraks', 'Terduga TB', 'Diagnosis TCM', 'Diagnosis TB', 'Sakit TB', 'Dapat TPT'],
+          t: ['Total Tracing', 'Rontgen Toraks', 'Terduga TB', 'Diagnosis TB', 'Sakit TB', 'Mulai/Dapat TPT']
+        },
+        derivedMetrics: ['Yield TB (%)', 'Proporsi terduga (%)', 'Proporsi sakit TB di antara terduga (%)'],
+        shortDerivedMetrics: ['Yield TB (%)', 'Terduga (%)', 'Sakit TB/Terduga (%)'],
+        loadError: (msg, hasDb) => `Gagal memuat: ${msg}${hasDb ? ' (menampilkan data terakhir)' : ''}`,
+        excelError: msg => `Gagal mengunduh file Excel: ${msg}`
+      },
+      en: {
+        pageTitle: 'TB Tracing CKG Dashboard',
+        headerTitleHtml: 'TB Tracing <span class="brand-accent">CKG</span> Dashboard',
+        headerTitlePlain: 'Integrated CKG TB Tracing Dashboard',
+        loadingData: 'Loading data...',
+        loadingLatest: 'Loading latest data...',
+        loadingMap: 'Loading map...',
+        loadingBoundaries: 'Loading administrative boundaries...',
+        langToggleTitle: 'Switch language to Bahasa Indonesia (ID)',
+        drawerLangLabel: 'Language',
+        drawerThemeLabel: 'Appearance',
+        menuOpenLabel: 'Open navigation menu',
+        menuCloseLabel: 'Close navigation menu',
+        filterHeading: 'Data filters',
+        provinceLabel: 'Province',
+        provincePlaceholder: 'Search province...',
+        nationalOption: '• NATIONAL',
+        nationalBadge: 'NATIONAL',
+        districtLabel: 'District/City',
+        districtPlaceholder: 'Search district/city...',
+        allDistrictsOption: 'All districts/cities',
+        groupLabel: 'Population',
+        groupPlaceholder: 'Search population...',
+        metricLabel: 'Map / ranking indicator',
+        metricPlaceholder: 'Search indicator...',
+        downloadBtn: 'Download XLSX',
+        downloadTitle: 'Download Excel file (.xlsx)',
+        preparingDownload: 'Preparing...',
+        refreshBtn: 'Reload data',
+        sidebarNote: 'Ratios are calculated from total numerator and denominator. Targets are available at the provincial level.',
+        mapHeading: 'Distribution',
+        resetMapBtn: 'Reset',
+        resetMapTitle: 'Reset map selection',
+        mapNoteInitial: 'Click an area on the map to highlight indicator summary.',
+        mapNoteClickProv: 'Click a province on the map to view summary figures. ',
+        mapNoteClickDist: 'Click a district/city on the map to view summary figures. ',
+        mapMatchedText: (m, v) => `${m} of ${v} data regions matched map boundaries.`,
+        mapUnmatchedPrefix: ' Unmatched: ',
+        mapLegendSuffix: '- Gray: data unavailable / unmatched name',
+        mapUnavailable: msg => `Map unavailable: ${msg}. Use the regional breakdown table.`,
+        leafletUnavailable: 'Leaflet is unavailable. Please check your internet connection.',
+        rankingHeading: 'Regional ranking',
+        targetHeading: 'Tracing target achievement',
+        targetNote: 'Source: Locus Achievement; total population per source definition.',
+        targetDistrictUnavailable: 'District/city targets are unavailable.',
+        targetLocus: 'Target loci',
+        targetPeople: 'Target individuals',
+        targetRealization: 'Achievement',
+        targetAchievement: 'Progress toward target',
+        tableHeading: 'Regional breakdown',
+        tableSubheading: 'Click column headers to sort data.',
+        searchPlaceholder: 'Search province / district...',
+        searchAria: 'Search region',
+        resetFiltersBtn: 'Reset filters',
+        tableCount: n => `${n} regions displayed`,
+        columnsTitle: 'Columns:',
+        comboEmpty: 'No matching results',
+        colProvince: 'Province',
+        colDistrict: 'District/City',
+        groups: {
+          t: 'Total (Contacts + At-Risk Population)',
+          c: 'Household and close contacts',
+          r: 'At-risk population'
+        },
+        defLabels: {
+          c: ['Index cases', 'Contacts traced', 'Chest X-ray', 'Presumptive TB', 'TB diagnosis', 'Active TB', 'Initiated TPT'],
+          r: ['Population traced', 'History of TB contact', 'Chest X-ray', 'Presumptive TB', 'GeneXpert (TCM) diagnosis', 'TB diagnosis', 'Active TB', 'Received TPT'],
+          t: ['Total traced', 'Total chest X-ray', 'Total presumptive TB', 'Total tested for TB diagnosis', 'Total active TB', 'Total received/initiated TPT']
+        },
+        shortTableLabels: {
+          c: ['Index Cases', 'Contacts Traced', 'Chest X-Ray', 'Presumptive TB', 'TB Diagnosis', 'Active TB', 'Initiated TPT'],
+          r: ['Traced', 'TB Contact', 'Chest X-Ray', 'Presumptive TB', 'TCM Diagnosis', 'TB Diagnosis', 'Active TB', 'Received TPT'],
+          t: ['Total Traced', 'Chest X-Ray', 'Presumptive TB', 'TB Diagnosis', 'Active TB', 'TPT Given']
+        },
+        derivedMetrics: ['TB Yield (%)', 'Presumptive proportion (%)', 'Active TB proportion among presumptive (%)'],
+        shortDerivedMetrics: ['TB Yield (%)', 'Presumptive (%)', 'TB/Presumptive (%)'],
+        loadError: (msg, hasDb) => `Failed to load: ${msg}${hasDb ? ' (showing last loaded data)' : ''}`,
+        excelError: msg => `Failed to download Excel file: ${msg}`
+      }
+    };
+
+
+    let currentLang = localStorage.getItem('tb_ckg_lang') === 'en' ? 'en' : 'id';
+    const tStr = () => I18N[currentLang];
+
+
+    let db, relationRows = [], exportRows = [], tableRows = [], tableShortHeaders = [], hiddenColumns = new Set(), sortColIdx = 0, sortDir = 1;
+    let clickedProvince = null, clickedDistrict = null;
+    let leafletMap, layer, currentMatchFn, currentColorFn, currentValsMap, currentFitBounds = null, mapResizeObserver = null, boundaryCache = {}, pending = {}, mapRun = 0, lastExtent = '';
+
+
+    const $ = id => document.getElementById(id);
+    const fmt = x => x == null ? '-' : new Intl.NumberFormat(currentLang === 'en' ? 'en-US' : 'id-ID', { maximumFractionDigits: 2 }).format(x);
+    const pct = (a, b) => a == null || !b ? null : 100 * a / b;
+    const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+
+    /* ==========================================================================
+       Theme & Mobile Hamburger Drawer Logic
+       ========================================================================== */
+    function syncThemeButtons() {
+      const isDark = document.documentElement.classList.contains('dark');
+      document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
+        const active = btn.dataset.themeTarget === (isDark ? 'dark' : 'light');
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+
+    function setTheme(mode) {
+      const isDark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      localStorage.setItem('tb_ckg_theme', isDark ? 'dark' : 'light');
+      syncThemeButtons();
+      updateMapHighlight();
+    }
+
+
+    document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTheme(btn.dataset.themeTarget));
+    });
+    syncThemeButtons();
+
+
+    const menuBtn = $('headerMenuBtn');
+    const headerDrawer = $('headerDrawer');
+
+
+    function setDrawerOpen(open) {
+      const isOpen = Boolean(open);
+      menuBtn.setAttribute('aria-expanded', String(isOpen));
+      menuBtn.setAttribute('aria-label', isOpen ? tStr().menuCloseLabel : tStr().menuOpenLabel);
+      headerDrawer.classList.toggle('is-open', isOpen);
+      headerDrawer.setAttribute('aria-hidden', String(!isOpen));
+    }
+
+
+    menuBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      setDrawerOpen(!headerDrawer.classList.contains('is-open'));
+    });
+
+
+    document.addEventListener('click', e => {
+      if (headerDrawer.classList.contains('is-open') &&
+          !headerDrawer.contains(e.target) &&
+          !menuBtn.contains(e.target)) {
+        setDrawerOpen(false);
+      }
+    });
+
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 991 && headerDrawer.classList.contains('is-open')) {
+        setDrawerOpen(false);
+      }
+    });
+
+
+    function updateLangButtons() {
+      const codeHtml = currentLang === 'id'
+        ? '<span>ID</span><span class="is-inactive">/ EN</span>'
+        : '<span>EN</span><span class="is-inactive">/ ID</span>';
+
+
+      [
+        [$('langToggle'), $('langFlag'), $('langCode')],
+        [$('langToggleMobile'), $('langFlagMobile'), $('langCodeMobile')]
+      ].forEach(([btn, flagEl, codeEl]) => {
+        if (!btn || !flagEl || !codeEl) return;
+        flagEl.innerHTML = FLAG_SVGS[currentLang];
+        codeEl.innerHTML = codeHtml;
+        btn.title = tStr().langToggleTitle;
+        btn.setAttribute('aria-label', tStr().langToggleTitle);
+      });
+    }
+
+
+    function applyStaticTranslations() {
+      const tr = tStr();
+      document.documentElement.lang = currentLang;
+      document.title = tr.pageTitle;
+      $('headerTitle').innerHTML = tr.headerTitleHtml;
+      $('loadingOverlay')?.setAttribute('aria-label', tr.loadingData);
+
+
+      $('drawerLangLabel').textContent = tr.drawerLangLabel;
+      $('drawerThemeLabel').textContent = tr.drawerThemeLabel;
+      const isDrawerOpen = headerDrawer.classList.contains('is-open');
+      menuBtn.setAttribute('aria-label', isDrawerOpen ? tr.menuCloseLabel : tr.menuOpenLabel);
+
+
+      $('filterHeading').textContent = tr.filterHeading;
+      $('provinceLabel').textContent = tr.provinceLabel;
+      $('provinceInput').placeholder = tr.provincePlaceholder;
+      $('districtLabel').textContent = tr.districtLabel;
+      $('districtInput').placeholder = tr.districtPlaceholder;
+      $('groupLabel').textContent = tr.groupLabel;
+      $('groupInput').placeholder = tr.groupPlaceholder;
+      $('metricLabel').textContent = tr.metricLabel;
+      $('metricInput').placeholder = tr.metricPlaceholder;
+
+
+      $('downloadLabel').textContent = tr.downloadBtn;
+      $('downloadLabelMobile').textContent = tr.downloadBtn;
+      $('download').title = tr.downloadTitle;
+      $('downloadMobile').title = tr.downloadTitle;
+      $('refreshLabel').textContent = tr.refreshBtn;
+      $('refreshLabelMobile').textContent = tr.refreshBtn;
+      $('sidebarNote').textContent = tr.sidebarNote;
+
+
+      $('mapHeading').textContent = tr.mapHeading;
+      $('resetMapLabel').textContent = tr.resetMapBtn;
+      $('resetMap').title = tr.resetMapTitle;
+      if (!db) {
+        $('date').textContent = tr.loadingData;
+        $('map').textContent = tr.loadingMap;
+        $('mapNote').textContent = tr.mapNoteInitial;
+      }
+
+
+      $('rankingHeading').textContent = tr.rankingHeading;
+      $('targetHeading').textContent = tr.targetHeading;
+      $('targetNote').textContent = tr.targetNote;
+      $('tableHeading').textContent = tr.tableHeading;
+      $('tableSubheading').textContent = tr.tableSubheading;
+      $('search').placeholder = tr.searchPlaceholder;
+      $('search').setAttribute('aria-label', tr.searchAria);
+      $('resetFilters').textContent = tr.resetFiltersBtn;
+      updateLangButtons();
+    }
+
+
+    let loadingScroll = null;
+    function showLoader() {
+      if (!loadingScroll) loadingScroll = { x: window.scrollX, y: window.scrollY };
+      document.documentElement.classList.add('is-loading');
+      document.querySelectorAll('body > header, body > .page-shell, body > footer').forEach(el => el.inert = true);
+      $('loadingOverlay')?.classList.remove('is-hidden');
+    }
+
+
+    function hideLoader() {
+      $('loadingOverlay')?.classList.add('is-hidden');
+      document.documentElement.classList.remove('is-loading');
+      document.querySelectorAll('body > header, body > .page-shell, body > footer').forEach(el => el.inert = false);
+      if (loadingScroll) {
+        window.scrollTo({ left: loadingScroll.x, top: loadingScroll.y, behavior: 'instant' });
+        loadingScroll = null;
+      }
+    }
+
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && headerDrawer.classList.contains('is-open')) {
+        setDrawerOpen(false);
+        menuBtn.focus();
+      }
+      if (document.documentElement.classList.contains('is-loading') &&
+          ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Spacebar'].includes(e.key)) {
+        e.preventDefault();
+      }
+    }, { capture: true });
+
+
+    const keyNorm = s => String(s || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase()
+      .replace(/[^A-Z0-9 ]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+
+    const provKey = s => {
+      const n = keyNorm(s)
+        .replace(/\bDAERAH ISTIMEWA\b/g, 'DI')
+        .replace(/\bPROVINSI\b/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (n === 'DIY' || n === 'DI YOGYAKARTA' || n === 'YOGYAKARTA') return 'DI YOGYAKARTA';
+      if (n === 'JAKARTA' || n === 'DKI JAKARTA') return 'DKI JAKARTA';
+      if (n === 'BANGKA BELITUNG' || n === 'KEPULAUAN BANGKA BELITUNG' || n === 'KEP BANGKA BELITUNG') return 'KEPULAUAN BANGKA BELITUNG';
+      if (n === 'MALUT' || n === 'MALUKU UTARA') return 'MALUKU UTARA';
+      return n;
+    };
+
+
+    const adm2Core = s => keyNorm(s)
+      .replace(/\b(KABUPATEN|KAB|KOTA|CITY|REGENCY|ADMINISTRASI|ADMINISTRATIF|ADM)\b/g, ' ')
+      .replace(/\bKEP\b/g, 'KEPULAUAN')
+      .replace(/\s+/g, '')
+      .trim();
+
+
+    function createSearchableSelect(comboId, onChange) {
+      const root = $(comboId);
+      const input = root.querySelector('.combo-input');
+      const menu = root.querySelector('.combo-menu');
+      let items = [], selectedValue = '', activeIndex = -1, isOpen = false;
+
+
+      const getSelected = () => items.find(it => it.value === selectedValue) || items[0] || { value: '', label: '' };
+
+
+      function syncInput() {
+        const sel = getSelected();
+        input.value = sel.label;
+        input.classList.toggle('is-national', sel.value === '' && comboId === 'provinceCombo');
+      }
+
+
+      function renderMenu(filterText = '') {
+        const q = filterText.trim().toLocaleLowerCase(currentLang === 'en' ? 'en' : 'id');
+        const filtered = q ? items.filter(it => it.label.toLocaleLowerCase(currentLang === 'en' ? 'en' : 'id').includes(q)) : items;
+        if (!filtered.length) {
+          menu.innerHTML = '<div class="combo-empty">' + esc(tStr().comboEmpty) + '</div>';
+          activeIndex = -1;
+          return;
+        }
+        menu.innerHTML = filtered.map((it, idx) => {
+          const cls = ['combo-option'];
+          if (it.value === selectedValue) cls.push('selected');
+          if (it.isAll) cls.push('is-all');
+          if (idx === activeIndex) cls.push('active');
+          return '<div class="' + cls.join(' ') + '" role="option" data-val="' + esc(it.value) + '">' + esc(it.label) + '</div>';
+        }).join('');
+      }
+
+
+      function openMenu(showAll = true) {
+        if (input.disabled) return;
+        document.querySelectorAll('.combo.open').forEach(el => { if (el !== root) el.classList.remove('open'); });
+        isOpen = true;
+        root.classList.add('open');
+        input.setAttribute('aria-expanded', 'true');
+        renderMenu(showAll ? '' : input.value);
+        menu.querySelector('.combo-option.selected')?.scrollIntoView({ block: 'nearest' });
+      }
+
+
+      function closeMenu(restore = true) {
+        if (!isOpen) return;
+        isOpen = false;
+        activeIndex = -1;
+        root.classList.remove('open');
+        input.setAttribute('aria-expanded', 'false');
+        if (restore) syncInput();
+      }
+
+
+      function selectValue(val, trigger = true) {
+        const found = items.find(it => it.value === val);
+        if (!found) return;
+        const changed = selectedValue !== found.value;
+        selectedValue = found.value;
+        syncInput();
+        closeMenu(false);
+        if (changed && trigger && onChange) onChange(selectedValue);
+      }
+
+
+      input.addEventListener('focus', () => { input.select(); openMenu(true); });
+      input.addEventListener('click', () => { if (!isOpen) openMenu(true); });
+      input.addEventListener('input', () => {
+        if (comboId === 'provinceCombo') {
+          input.classList.remove('is-national');
+          if (input.value.startsWith('• ')) input.value = input.value.slice(2);
+        }
+        if (!isOpen) {
+          isOpen = true;
+          root.classList.add('open');
+          input.setAttribute('aria-expanded', 'true');
+        }
+        activeIndex = 0;
+        renderMenu(input.value);
+      });
+
+
+      input.addEventListener('keydown', e => {
+        const opts = [...menu.querySelectorAll('.combo-option')];
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!isOpen) { openMenu(true); return; }
+          if (opts.length) {
+            activeIndex = (activeIndex + (e.key === 'ArrowDown' ? 1 : opts.length - 1)) % opts.length;
+            renderMenu(input.value === getSelected().label ? '' : input.value);
+            menu.querySelector('.combo-option.active')?.scrollIntoView({ block: 'nearest' });
+          }
+        } else if (e.key === 'Enter' && isOpen && opts.length) {
+          e.preventDefault();
+          const target = opts[activeIndex >= 0 ? activeIndex : 0];
+          if (target) selectValue(target.dataset.val, true);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeMenu(true);
+          input.blur();
+        }
+      });
+
+
+      menu.addEventListener('mousedown', e => {
+        const opt = e.target.closest('.combo-option');
+        if (!opt) return;
+        e.preventDefault();
+        selectValue(opt.dataset.val, true);
+      });
+
+
+      document.addEventListener('click', e => { if (!root.contains(e.target)) closeMenu(true); });
+
+
+      return {
+        setOptions(list, allLabel = null) {
+          items = allLabel !== null ? [{ value: '', label: allLabel, isAll: true }] : [];
+          list.forEach(entry => items.push(typeof entry === 'string'
+            ? { value: entry, label: entry, isAll: false }
+            : { value: entry.value, label: entry.label, isAll: false }));
+          if (!items.some(it => it.value === selectedValue)) selectedValue = items[0]?.value ?? '';
+          syncInput();
+        },
+        get value() { return selectedValue; },
+        set value(val) { if (items.some(it => it.value === val)) { selectedValue = val; syncInput(); } },
+        get selectedLabel() { return getSelected().label; },
+        get selectedIndex() { return items.findIndex(it => it.value === selectedValue); },
+        set selectedIndex(idx) { if (items[idx]) { selectedValue = items[idx].value; syncInput(); } },
+        hasValue(val) { return items.some(it => it.value === val); },
+        set disabled(flag) { input.disabled = !!flag; if (flag) closeMenu(true); }
+      };
+    }
+
+
+    const provinceSelect = createSearchableSelect('provinceCombo', () => {
+      clickedProvince = clickedDistrict = null;
+      districts();
+      render(true);
+    });
+    const districtSelect = createSearchableSelect('districtCombo', () => {
+      clickedProvince = clickedDistrict = null;
+      render(true);
+    });
+    const groupSelect = createSearchableSelect('groupCombo', () => { metrics(); render(false); });
+    const metricSelect = createSearchableSelect('metricCombo', () => render(false));
+
+
+    function populateGroupOptions() {
+      const g = tStr().groups;
+      const cur = groupSelect.value || 't';
+      groupSelect.setOptions([
+        { value: 't', label: g.t },
+        { value: 'c', label: g.c },
+        { value: 'r', label: g.r }
+      ]);
+      groupSelect.value = cur;
+    }
+
+
+    populateGroupOptions();
+
+
+    const PROVINCE_ORDER = [
+      'ACEH', 'SUMATERA UTARA', 'SUMATERA BARAT', 'RIAU', 'KEPULAUAN RIAU', 'JAMBI',
+      'SUMATERA SELATAN', 'BANGKA BELITUNG', 'BENGKULU', 'LAMPUNG', 'BANTEN',
+      'JAKARTA', 'JAWA BARAT', 'JAWA TENGAH', 'DIY', 'JAWA TIMUR',
+      'KALIMANTAN BARAT', 'KALIMANTAN TENGAH', 'KALIMANTAN SELATAN',
+      'KALIMANTAN TIMUR', 'KALIMANTAN UTARA', 'SULAWESI UTARA', 'GORONTALO',
+      'SULAWESI TENGAH', 'SULAWESI SELATAN', 'SULAWESI BARAT', 'SULAWESI TENGGARA',
+      'BALI', 'NUSA TENGGARA BARAT', 'NUSA TENGGARA TIMUR', 'MALUKU', 'MALUKU UTARA',
+      'PAPUA', 'PAPUA BARAT', 'PAPUA TENGAH', 'PAPUA PEGUNUNGAN',
+      'PAPUA SELATAN', 'PAPUA BARAT DAYA'
+    ];
+
+
+    const defs = {
+      c: { get labels() { return tStr().defLabels.c; }, trace: 1, x: 2, s: 3, dx: 4, tb: 5, tpt: 6 },
+      r: { get labels() { return tStr().defLabels.r; }, trace: 0, x: 2, s: 3, dx: 5, tb: 6, tpt: 7 },
+      t: { get labels() { return tStr().defLabels.t; }, trace: 0, x: 1, s: 2, dx: 3, tb: 4, tpt: 5 }
+    };
+
+
+    function parseCsvRows(csvText) {
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < csvText.length; i++) {
+        const ch = csvText[i];
+        if (inQuotes) {
+          if (ch === '"' && csvText[i + 1] === '"') {
+            cell += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cell += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(cell);
+            cell = '';
+          } else if (ch === '\r') {
+            continue;
+          } else if (ch === '\n') {
+            row.push(cell);
+            rows.push(row);
+            row = [];
+            cell = '';
+          } else {
+            cell += ch;
+          }
+        }
+      }
+      if (cell.length || row.length) {
+        row.push(cell);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+
+    async function loadRelationTable(forceFetch = false) {
+      if (!forceFetch && relationRows.length) return relationRows;
+      const res = await fetch(RELATION_SHEET_CSV_URL, { cache: 'no-store' });
+      if (!res.ok) throw new Error('Tabel relasi peta HTTP ' + res.status);
+      const parsed = parseCsvRows(await res.text());
+      return parsed.slice(1)
+        .map(cols => ({
+          mp1: String(cols[0] || '').trim(),
+          mp2: String(cols[1] || '').trim(),
+          adm1: String(cols[2] || '').trim(),
+          adm2: String(cols[3] || '').trim()
+        }))
+        .filter(r => r.mp1 && r.mp2);
+    }
+
+
+    function buildProvinceOptions(rawProvinces) {
+      const uniqueRaw = [...new Set(rawProvinces)];
+      const ordered = [];
+      const used = new Set();
+      PROVINCE_ORDER.forEach(target => {
+        const key = keyNorm(target);
+        const found = uniqueRaw.find(raw => !used.has(raw) && keyNorm(raw) === key);
+        if (found) { ordered.push(found); used.add(found); }
+      });
+      uniqueRaw.filter(raw => !used.has(raw)).sort().forEach(raw => ordered.push(raw));
+      provinceSelect.setOptions(ordered, tStr().nationalOption);
+    }
+
+
+    function fitMapTightly(bounds) {
+      if (!leafletMap || !bounds || !bounds.isValid()) return;
+      currentFitBounds = bounds;
+      requestAnimationFrame(() => {
+        if (!leafletMap || !currentFitBounds || !currentFitBounds.isValid()) return;
+        leafletMap.invalidateSize({ animate: false });
+        leafletMap.fitBounds(currentFitBounds, { padding: [0, 0], animate: false });
+      });
+    }
+
+
+    function setup(d, forceMap = false) {
+      const add = (a, b) => Number.isFinite(a) && Number.isFinite(b) ? a + b : null;
+      d.data = d.data.map(row => ({
+        ...row,
+        t: [[1, 0], [2, 2], [3, 3], [4, 5], [5, 6], [6, 7]].map(([i, j]) => add(row.c[i], row.r[j]))
+      }));
+      db = d;
+      $('date').textContent = d.date;
+      buildProvinceOptions(d.data.map(x => x.p));
+      districts();
+      metrics();
+      render(forceMap);
+    }
+
+
+    function districts() {
+      const p = provinceSelect.value;
+      districtSelect.setOptions([...new Set(db.data.filter(x => !p || x.p === p).map(x => x.d))].sort(), tStr().allDistrictsOption);
+      districtSelect.disabled = !p;
+    }
+
+
+    function metrics(preserveIndex = false) {
+      const f = defs[groupSelect.value];
+      const prevIdx = metricSelect.selectedIndex;
+      const opts = [...f.labels, ...tStr().derivedMetrics];
+      metricSelect.setOptions(opts);
+      metricSelect.selectedIndex = (preserveIndex && prevIdx >= 0 && prevIdx < opts.length) ? prevIdx : f.trace;
+    }
+
+
+    const aggregate = (rows, g) => defs[g].labels.map((_, i) => !rows.length || rows.some(r => r[g][i] == null) ? null : rows.reduce((s, r) => s + r[g][i], 0));
+    const values = (a, f) => [...a, pct(a[f.tb], a[f.trace]), pct(a[f.s], a[f.trace]), pct(a[f.tb], a[f.s])];
+
+
+    function groupRows(rows, key, g) {
+      const m = new Map();
+      rows.forEach(r => {
+        if (!m.has(r[key])) m.set(r[key], []);
+        m.get(r[key]).push(r);
+      });
+      return [...m].map(([name, rs]) => ({ name, a: aggregate(rs, g) }));
+    }
+
+
+    const bars = (items, max) => items.map(x =>
+      '<div class="line"><span>' + esc(x.name) + '</span><b>' + fmt(x.v) + '</b></div>' +
+      '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, (x.v || 0) / (max || 1) * 100)) + '%"></i></div>'
+    ).join('');
+
+
+    function updateMapBadge() {
+      const selectedProv = provinceSelect.value;
+      const isNational = !selectedProv;
+      const hasMapClick = Boolean(clickedProvince || clickedDistrict);
+
+
+      $('resetMap').disabled = !hasMapClick;
+
+
+      if (clickedDistrict) {
+        $('mapBadge').textContent = clickedDistrict;
+      } else if (clickedProvince) {
+        $('mapBadge').textContent = clickedProvince;
+      } else {
+        $('mapBadge').textContent = isNational ? tStr().nationalBadge : selectedProv;
+      }
+    }
+
+
+    function renderCards() {
+      if (!db) return;
+      const g = groupSelect.value;
+      const f = defs[g];
+      const labels = [...f.labels, ...tStr().derivedMetrics];
+      const activeProv = clickedProvince || provinceSelect.value;
+      const activeDist = clickedDistrict || districtSelect.value;
+      const rows = db.data.filter(r => (!activeProv || r.p === activeProv) && (!activeDist || r.d === activeDist));
+      const v = values(aggregate(rows, g), f);
+
+
+      updateMapBadge();
+
+
+      $('cards').innerHTML = [f.trace, f.x, f.s, f.dx, f.tb, f.tpt, f.labels.length]
+        .map((i, idx) =>
+          '<div class="kpi-card' + (idx === 0 ? ' highlight' : '') + '">' +
+            '<span class="kpi-label">' + esc(labels[i]) + '</span>' +
+            '<strong class="kpi-value">' + fmt(v[i]) + (i === f.labels.length && v[i] != null ? '%' : '') + '</strong>' +
+          '</div>'
+        )
+        .join('');
+    }
+
+
+    $('resetMap').onclick = () => {
+      if (!clickedProvince && !clickedDistrict) return;
+      clickedProvince = clickedDistrict = null;
+      renderCards();
+      updateMapHighlight();
+      if (currentFitBounds) fitMapTightly(currentFitBounds);
+    };
+
+
+    $('resetFilters').onclick = () => {
+      if (!db) return;
+      clickedProvince = null;
+      clickedDistrict = null;
+      provinceSelect.value = '';
+      districts();
+      groupSelect.value = 't';
+      metrics();
+      $('search').value = '';
+      hiddenColumns.clear();
+      sortColIdx = 0;
+      sortDir = 1;
+      lastExtent = '';
+      render(true);
+    };
+
+
+    function render(forceMap = false) {
+      if (!db) return;
+      const tr = tStr();
+      const p = provinceSelect.value;
+      const d = districtSelect.value;
+      const g = groupSelect.value;
+      const f = defs[g];
+      const mi = metricSelect.selectedIndex;
+      const rows = db.data.filter(r => (!p || r.p === p) && (!d || r.d === d));
+      const labels = [...f.labels, ...tr.derivedMetrics];
+      const shortLabels = [...tr.shortTableLabels[g], ...tr.shortDerivedMetrics];
+
+
+      renderCards();
+
+
+      const grouped = groupRows(rows, p ? 'd' : 'p', g)
+        .map(x => ({ name: x.name, v: values(x.a, f)[mi] }))
+        .sort((a, b) => (b.v ?? -1) - (a.v ?? -1));
+      $('ranking').innerHTML = bars(grouped, Math.max(1, ...grouped.map(x => x.v || 0)));
+
+
+      const ts = db.targets.filter(x => !p || x.p === p || keyNorm(x.p) === keyNorm(p));
+      const sum = k => ts.some(x => x[k] == null) ? null : ts.reduce((s, x) => s + x[k], 0);
+      const t = sum('t'), act = sum('a');
+
+
+      $('target').innerHTML = d
+        ? '<p class="panel-footnote">' + esc(tr.targetDistrictUnavailable) + '</p>'
+        : '<div class="line"><span>' + esc(tr.targetLocus) + '</span><b>' + fmt(sum('l')) + '</b></div>' +
+          '<div class="target-stats">' +
+            '<div class="target-stat"><small>' + esc(tr.targetPeople) + '</small><b>' + fmt(t) + '</b></div>' +
+            '<div class="target-stat"><small>' + esc(tr.targetRealization) + '</small><b>' + fmt(act) + '</b></div>' +
+          '</div>' +
+          '<div class="target-pct">' + fmt(pct(act, t)) + '%</div>' +
+          bars([{ name: tr.targetAchievement, v: act }], t);
+
+
+      tableRows = [[tr.colProvince, tr.colDistrict, ...labels], ...rows.map(r => [r.p, r.d, ...values(r[g], f)])];
+      tableShortHeaders = [tr.colProvince, tr.colDistrict, ...shortLabels];
+      renderColumnToggles();
+      drawTable();
+      return drawMap(forceMap);
+    }
+
+
+    function renderColumnToggles() {
+      if (!tableRows.length) return;
+      const headers = tableRows[0];
+      const metricCols = headers.slice(2);
+      const splitIndex = Math.ceil(metricCols.length / 2);
+
+
+      $('columnToggles').innerHTML =
+        '<span class="col-toggles-title">' + esc(tStr().columnsTitle) + '</span>' +
+        metricCols.map((h, idx) => {
+          const colIdx = idx + 2;
+          const row = idx < splitIndex ? 1 : 2;
+          const col = (idx < splitIndex ? idx : idx - splitIndex) + 2;
+          const inputId = 'col-cbx-' + colIdx;
+          return '<div class="checkbox-wrapper-15" style="grid-row:' + row + ';grid-column:' + col + '">' +
+            '<input class="inp-cbx" id="' + inputId + '" type="checkbox" data-col-idx="' + colIdx + '"' + (!hiddenColumns.has(colIdx) ? ' checked' : '') + '>' +
+            '<label class="cbx" for="' + inputId + '">' +
+              '<span><svg viewBox="0 0 12 9"><polyline points="1 5 4 8 11 1"></polyline></svg></span>' +
+              '<span>' + esc(h) + '</span>' +
+            '</label>' +
+          '</div>';
+        }).join('');
+    }
+
+
+    $('columnToggles').addEventListener('change', e => {
+      const cb = e.target.closest('input.inp-cbx[data-col-idx]');
+      if (!cb || !tableRows.length) return;
+      const colIdx = Number(cb.dataset.colIdx);
+      if (!cb.checked) hiddenColumns.add(colIdx);
+      else hiddenColumns.delete(colIdx);
+      drawTable();
+    });
+
+
+    async function load() {
+      setDrawerOpen(false);
+      const refreshButtons = [$('refresh'), $('refreshMobile')];
+      refreshButtons.forEach(btn => { if (btn) btn.disabled = true; });
+      showLoader();
+      $('date').textContent = tStr().loadingLatest;
+      try {
+        const [response, freshRelations] = await Promise.all([
+          fetch(API_URL, { cache: 'no-store', redirect: 'follow' }),
+          loadRelationTable(true)
+        ]);
+        if (!response.ok) {
+          throw new Error(
+            response.status === 404
+              ? 'Endpoint API tidak ditemukan (HTTP 404). Periksa URL Web App Google Apps Script.'
+              : 'Endpoint API HTTP ' + response.status
+          );
+        }
+        const data = await response.json();
+        if (data.success === false) throw new Error(data.error || 'API error');
+        if (!Array.isArray(data.data) || !data.data.length || !Array.isArray(data.targets)) {
+          throw new Error('Format data tidak valid');
+        }
+        relationRows = freshRelations;
+        const p = provinceSelect.value, d = districtSelect.value, mIdx = metricSelect.selectedIndex;
+        setup(data, false);
+        if (provinceSelect.hasValue(p)) provinceSelect.value = p;
+        districts();
+        if (districtSelect.hasValue(d)) districtSelect.value = d;
+        if (mIdx >= 0) metricSelect.selectedIndex = mIdx;
+        lastExtent = '';
+        await render(true);
+      } catch (e) {
+        $('date').textContent = tStr().loadError(e.message, Boolean(db));
+        console.error(e);
+      } finally {
+        refreshButtons.forEach(btn => { if (btn) btn.disabled = false; });
+        hideLoader();
+      }
+    }
+
+
+    function drawTable() {
+      if (!tableRows.length) return;
+      const fullHeaders = tableRows[0];
+      const displayHeaders = tableShortHeaders.length === fullHeaders.length ? tableShortHeaders : fullHeaders;
+      const visibleIndices = fullHeaders
+        .map((h, i) => ({ h, i }))
+        .filter(({ i }) => i < 2 || !hiddenColumns.has(i))
+        .map(({ i }) => i);
+
+
+      if (!visibleIndices.length) return;
+
+
+      let col = sortColIdx;
+      if (col < 0 || col >= fullHeaders.length || (col >= 2 && hiddenColumns.has(col))) {
+        col = visibleIndices[0];
+        sortColIdx = col;
+        sortDir = col < 2 ? 1 : -1;
+      }
+
+
+      const locale = currentLang === 'en' ? 'en' : 'id';
+      const q = $('search').value.trim().toLocaleLowerCase(locale);
+      const rows = tableRows.slice(1).filter(r => r.slice(0, 2).some(x => String(x).toLocaleLowerCase(locale).includes(q)));
+      rows.sort((a, b) => {
+        const x = a[col], y = b[col];
+        if (x == null) return y == null ? 0 : 1;
+        if (y == null) return -1;
+        return sortDir * (col < 2 ? String(x).localeCompare(String(y), locale, { numeric: true }) : x - y);
+      });
+
+
+      exportRows = [
+        visibleIndices.map(i => fullHeaders[i]),
+        ...rows.map(r => visibleIndices.map(i => r[i]))
+      ];
+
+
+      $('tablecount').textContent = tStr().tableCount(rows.length);
+      $('table').innerHTML =
+        '<table class="data-table"><thead><tr>' +
+        visibleIndices.map(i => {
+          const shortLabel = displayHeaders[i];
+          const fullLabel = fullHeaders[i];
+          const cls = [i < 2 ? 'col-text' : '', i === 0 ? 'sticky-col-1' : ''].filter(Boolean).join(' ');
+          const clsAttr = cls ? ' class="' + cls + '"' : '';
+          return '<th' + clsAttr + ' aria-sort="' + (i === col ? (sortDir === 1 ? 'ascending' : 'descending') : 'none') + '"><button class="sort" data-col="' + i + '" title="' + esc(fullLabel) + '">' + esc(shortLabel) + ' <span>' + (i === col ? (sortDir === 1 ? '▲' : '▼') : '⇅') + '</span></button></th>';
+        }).join('') +
+        '</tr></thead><tbody>' +
+        rows.map(r => '<tr>' + visibleIndices.map(i => {
+          const cls = [i < 2 ? 'col-text' : '', i === 0 ? 'sticky-col-1' : ''].filter(Boolean).join(' ');
+          const clsAttr = cls ? ' class="' + cls + '"' : '';
+          return '<td' + clsAttr + '>' + esc(i < 2 ? r[i] : fmt(r[i])) + '</td>';
+        }).join('') + '</tr>').join('') +
+        '</tbody></table>';
+    }
+
+
+    $('table').addEventListener('click', e => {
+      const b = e.target.closest('button[data-col]');
+      if (!b) return;
+      const clickedCol = Number(b.dataset.col);
+      if (sortColIdx === clickedCol) sortDir *= -1;
+      else { sortColIdx = clickedCol; sortDir = clickedCol < 2 ? 1 : -1; }
+      drawTable();
+    });
+    $('search').addEventListener('input', drawTable);
+
+
+    $('refresh').onclick = load;
+    $('refreshMobile').onclick = load;
+
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'id' ? 'en' : 'id';
+      localStorage.setItem('tb_ckg_lang', currentLang);
+      applyStaticTranslations();
+      populateGroupOptions();
+      if (db) {
+        const curProv = provinceSelect.value;
+        const curDist = districtSelect.value;
+        buildProvinceOptions(db.data.map(x => x.p));
+        if (provinceSelect.hasValue(curProv)) provinceSelect.value = curProv;
+        districts();
+        if (districtSelect.hasValue(curDist)) districtSelect.value = curDist;
+        metrics(true);
+        render(false);
+      }
+    }
+
+
+    $('langToggle').onclick = toggleLanguage;
+    $('langToggleMobile').onclick = toggleLanguage;
+
+
+    async function handleDownload() {
+      if (!exportRows.length) return;
+      setDrawerOpen(false);
+      const downloadButtons = [$('download'), $('downloadMobile')];
+      const downloadLabels = [$('downloadLabel'), $('downloadLabelMobile')];
+      downloadButtons.forEach(btn => { if (btn) btn.disabled = true; });
+      downloadLabels.forEach(el => { if (el) el.textContent = tStr().preparingDownload; });
+
+
+      try {
+        if (!window.ExcelJS) throw new Error('Library ExcelJS gagal dimuat.');
+
+
+        const headers = exportRows[0];
+        const dataRows = exportRows.slice(1);
+        const colCount = headers.length;
+        const lastColLetter = colCount <= 26
+          ? String.fromCharCode(64 + colCount)
+          : String.fromCharCode(64 + Math.floor((colCount - 1) / 26)) + String.fromCharCode(65 + ((colCount - 1) % 26));
+
+
+        const wb = new ExcelJS.Workbook();
+        wb.creator = tStr().headerTitlePlain;
+        wb.created = new Date();
+        const ws = wb.addWorksheet('Data Tracing TB', {
+          views: [{ showGridLines: true, state: 'frozen', ySplit: 5 }]
+        });
+
+
+        ws.mergeCells(`A1:${lastColLetter}1`);
+        const titleCell = ws.getCell('A1');
+        titleCell.value = tStr().headerTitlePlain;
+        titleCell.font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FF00585B' } };
+        titleCell.alignment = { vertical: 'middle', horizontal: 'left' };
+        ws.getRow(1).height = 24;
+
+
+        const provLabel = provinceSelect.value || tStr().nationalBadge;
+        const distLabel = districtSelect.value || tStr().allDistrictsOption;
+        const popLabel = groupSelect.selectedLabel;
+        ws.mergeCells(`A2:${lastColLetter}2`);
+        const filterCell = ws.getCell('A2');
+        filterCell.value = `Filter: ${tStr().provinceLabel} = ${provLabel} | ${tStr().districtLabel} = ${distLabel} | ${tStr().groupLabel} = ${popLabel}`;
+        filterCell.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF4A6366' } };
+        filterCell.alignment = { vertical: 'middle', horizontal: 'left' };
+        ws.getRow(2).height = 18;
+
+
+        const nowStr = new Intl.DateTimeFormat(currentLang === 'en' ? 'en-US' : 'id-ID', {
+          day: '2-digit', month: '2-digit', year: 'numeric',
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        }).format(new Date()).replace(/\./g, ':');
+        ws.mergeCells(`A3:${lastColLetter}3`);
+        const dateCell = ws.getCell('A3');
+        dateCell.value = `${currentLang === 'en' ? 'Source Date' : 'Tanggal Sumber Data'}: ${(db && db.date) || '-'} | ${currentLang === 'en' ? 'Downloaded at' : 'Diunduh pada'}: ${nowStr}`;
+        dateCell.font = { name: 'Calibri', size: 10, color: { argb: 'FF4A6366' } };
+        dateCell.alignment = { vertical: 'middle', horizontal: 'left' };
+        ws.getRow(3).height = 18;
+
+
+        ws.getRow(4).height = 10;
+
+
+        const headerRow = ws.getRow(5);
+        headerRow.height = 30;
+        const thinBorder = {
+          top: { style: 'thin', color: { argb: 'FFBCD4D2' } },
+          left: { style: 'thin', color: { argb: 'FFBCD4D2' } },
+          bottom: { style: 'thin', color: { argb: 'FFBCD4D2' } },
+          right: { style: 'thin', color: { argb: 'FFBCD4D2' } }
+        };
+
+
+        headers.forEach((h, idx) => {
+          const cell = headerRow.getCell(idx + 1);
+          cell.value = h;
+          cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF00585B' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD5EFEA' } };
+          cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+          cell.border = thinBorder;
+        });
+
+
+        dataRows.forEach((r, rIdx) => {
+          const row = ws.getRow(6 + rIdx);
+          row.height = 20;
+          r.forEach((val, cIdx) => {
+            const cell = row.getCell(cIdx + 1);
+            const isTextCol = cIdx < 2;
+            const headerName = headers[cIdx] || '';
+            const isPctCol = headerName.includes('(%)');
+
+
+            if (isTextCol) {
+              cell.value = val ?? '';
+              cell.alignment = { vertical: 'middle', horizontal: 'left' };
+            } else if (val == null || val === '' || !Number.isFinite(Number(val))) {
+              cell.value = '-';
+              cell.alignment = { vertical: 'middle', horizontal: 'right' };
+            } else {
+              const numVal = Number(val);
+              cell.value = numVal;
+              cell.numFmt = (isPctCol || !Number.isInteger(numVal)) ? '#,##0.00' : '#,##0';
+              cell.alignment = { vertical: 'middle', horizontal: 'right' };
+            }
+
+
+            cell.font = { name: 'Calibri', size: 11, color: { argb: 'FF14363A' } };
+            cell.border = thinBorder;
+            if (rIdx % 2 === 1) {
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF7FBFA' } };
+            }
+          });
+        });
+
+
+        headers.forEach((h, cIdx) => {
+          let maxLen = String(h).length;
+          dataRows.forEach(r => {
+            const v = r[cIdx];
+            const disp = cIdx < 2 ? String(v ?? '') : fmt(v);
+            if (disp.length > maxLen) maxLen = disp.length;
+          });
+          ws.getColumn(cIdx + 1).width = Math.min(Math.max(maxLen + 5, cIdx < 2 ? 22 : 14), 38);
+        });
+
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
+        const url = URL.createObjectURL(blob);
+        const a = Object.assign(document.createElement('a'), { href: url, download: 'tracing-tb.xlsx' });
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (err) {
+        alert(tStr().excelError(err.message));
+        console.error(err);
+      } finally {
+        downloadButtons.forEach(btn => { if (btn) btn.disabled = false; });
+        downloadLabels.forEach(el => { if (el) el.textContent = tStr().downloadBtn; });
+      }
+    }
+
+
+    $('download').onclick = handleDownload;
+    $('downloadMobile').onclick = handleDownload;
+
+
+    const shape = f => {
+      const p = f?.properties || {};
+      return p.PROVINSI || p.provinsi || p.shapeName || p.name || p.WADMPR || '';
+    };
+    const districtShape = f => {
+      const p = f?.properties || {};
+      return p.shapeName || p.WADMKK || p.KAB_KOTA || p.NAME_2 || p.name || shape(f);
+    };
+
+
+    async function fetchJson(url, timeoutMs = 20000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error('GeoJSON HTTP ' + res.status);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+
+    async function boundaries(level) {
+      if (boundaryCache[level]) return boundaryCache[level];
+      if (!pending[level]) {
+        pending[level] = (async () => {
+          if (level === 'ADM1') {
+            for (const url of ADM1_URLS) {
+              try {
+                const data = await fetchJson(url);
+                if (Array.isArray(data?.features) && data.features.length) {
+                  return boundaryCache.ADM1 = data.features;
+                }
+              } catch (err) {
+                console.warn('ADM1 mirror failed:', url, err);
+              }
+            }
+          }
+
+
+          const meta = await fetchJson('https://www.geoboundaries.org/api/current/gbOpen/IDN/' + level + '/');
+          const geoUrl = meta.simplifiedGeometryGeoJSON || meta.gjDownloadURL;
+          if (!geoUrl) throw new Error('URL GeoJSON ' + level + ' tidak ditemukan');
+          const data = await fetchJson(geoUrl, 30000);
+          if (!Array.isArray(data?.features) || !data.features.length) {
+            throw new Error('Format GeoJSON ' + level + ' tidak valid');
+          }
+          return boundaryCache[level] = data.features;
+        })().finally(() => delete pending[level]);
+      }
+      return pending[level];
+    }
+
+
+    function isFeatureSelected(name, selectedProv) {
+      if (!name) return false;
+      return !selectedProv ? name === clickedProvince : name === (clickedDistrict || districtSelect.value);
+    }
+
+
+    function updateMapHighlight() {
+      if (!layer || !currentMatchFn) return;
+      const selectedProv = provinceSelect.value;
+      const borderDefault = cssVar('--map-border') || '#cbd5e1';
+      layer.setStyle(feat => {
+        const k = currentMatchFn(feat);
+        const selected = isFeatureSelected(k, selectedProv);
+        const style = { color: selected ? '#E4872D' : borderDefault, weight: selected ? 3 : 1 };
+        if (currentColorFn && currentValsMap) {
+          style.fillColor = currentColorFn(currentValsMap.get(k));
+        }
+        return style;
+      });
+    }
+
+
+    async function drawMap(force = false) {
+      if (!db) return;
+      const tr = tStr();
+      const run = ++mapRun;
+      const selectedProv = provinceSelect.value;
+      const isNational = !selectedProv;
+
+
+      updateMapBadge();
+
+
+      if (!window.L) {
+        $('mapNote').textContent = tr.leafletUnavailable;
+        return;
+      }
+      if (!leafletMap) {
+        const mapEl = $('map');
+        mapEl.textContent = '';
+        leafletMap = L.map(mapEl, {
+          attributionControl: true,
+          zoomControl: false,
+          dragging: false,
+          tap: false,
+          zoomSnap: 0,
+          zoomDelta: 0.25,
+          scrollWheelZoom: false,
+          doubleClickZoom: false,
+          touchZoom: false,
+          boxZoom: false,
+          keyboard: false,
+          bounceAtZoomLimits: false
+        }).setView([-2.5, 118], 4.5);
+        leafletMap.attributionControl.addAttribution('Batas: 38 Provinsi GeoJSON / geoBoundaries');
+
+
+        if (window.ResizeObserver && !mapResizeObserver) {
+          mapResizeObserver = new ResizeObserver(() => {
+            if (leafletMap && currentFitBounds && currentFitBounds.isValid()) {
+              leafletMap.invalidateSize({ animate: false });
+              leafletMap.fitBounds(currentFitBounds, { padding: [0, 0], animate: false });
+            }
+          });
+          mapResizeObserver.observe(mapEl);
+        }
+      }
+
+
+      $('mapNote').textContent = tr.loadingBoundaries;
+
+
+      try {
+        relationRows = await loadRelationTable(false);
+        if (run !== mapRun) return;
+
+
+        const provinces = await boundaries('ADM1');
+        if (run !== mapRun) return;
+
+
+        const adm1ToMp1 = new Map();
+        const mp1ToAdm1 = new Map();
+        const dbProvByKey = new Map();
+        db.data.forEach(r => {
+          dbProvByKey.set(keyNorm(r.p), r.p);
+          dbProvByKey.set(provKey(r.p), r.p);
+        });
+
+
+        relationRows.forEach(r => {
+          if (!r.mp1) return;
+          const actualDbProv = dbProvByKey.get(keyNorm(r.mp1)) || dbProvByKey.get(provKey(r.mp1)) || r.mp1;
+          adm1ToMp1.set(keyNorm(r.mp1), actualDbProv);
+          adm1ToMp1.set(provKey(r.mp1), actualDbProv);
+          if (r.adm1) {
+            adm1ToMp1.set(keyNorm(r.adm1), actualDbProv);
+            adm1ToMp1.set(provKey(r.adm1), actualDbProv);
+            mp1ToAdm1.set(keyNorm(r.mp1), r.adm1);
+            mp1ToAdm1.set(provKey(r.mp1), r.adm1);
+          }
+        });
+
+
+        let features, scope, match, provinceExtent;
+
+
+        if (isNational) {
+          features = provinces;
+          scope = db.data;
+          match = f => {
+            const raw = shape(f);
+            return adm1ToMp1.get(keyNorm(raw)) || adm1ToMp1.get(provKey(raw)) || null;
+          };
+        } else {
+          const selNorm = keyNorm(selectedProv);
+          const selCanon = provKey(selectedProv);
+          const targetAdm1 = mp1ToAdm1.get(selNorm) || mp1ToAdm1.get(selCanon) || selectedProv;
+          const targetAdm1Norm = keyNorm(targetAdm1);
+          const targetAdm1Canon = provKey(targetAdm1);
+
+
+          const pf = provinces.find(f => {
+            const raw = shape(f);
+            const gNorm = keyNorm(raw);
+            const gCanon = provKey(raw);
+            return gNorm === targetAdm1Norm ||
+                   gCanon === targetAdm1Canon ||
+                   gCanon === selCanon ||
+                   adm1ToMp1.get(gNorm) === selectedProv ||
+                   adm1ToMp1.get(gCanon) === selectedProv;
+          });
+          if (!pf) throw Error('Batas provinsi belum tersedia untuk ' + selectedProv);
+
+
+          const districtsGeo = await boundaries('ADM2');
+          if (run !== mapRun) return;
+
+
+          scope = db.data.filter(r => r.p === selectedProv);
+          const provRelations = relationRows.filter(r => keyNorm(r.mp1) === selNorm || provKey(r.mp1) === selCanon);
+
+
+          const dbDistByExact = new Map();
+          const dbDistByCore = new Map();
+          scope.forEach(r => {
+            dbDistByExact.set(keyNorm(r.d), r.d);
+            const c = adm2Core(r.d);
+            if (!dbDistByCore.has(c)) dbDistByCore.set(c, []);
+            if (!dbDistByCore.get(c).includes(r.d)) dbDistByCore.get(c).push(r.d);
+          });
+
+
+          const resolveDbDistrict = mp2 => {
+            const exact = dbDistByExact.get(keyNorm(mp2));
+            if (exact) return exact;
+            const coreMatches = dbDistByCore.get(adm2Core(mp2)) || [];
+            if (coreMatches.length === 1) return coreMatches[0];
+            if (coreMatches.length > 1) {
+              const isKota = /^KOTA\b/i.test(mp2);
+              return coreMatches.find(d => isKota ? /^KOTA\b/i.test(d) : !/^KOTA\b/i.test(d)) || coreMatches[0];
+            }
+            return mp2;
+          };
+
+
+          const adm2ProvinceSets = new Map();
+          relationRows.forEach(r => {
+            const pCanon = provKey(r.mp1);
+            const keys = new Set([keyNorm(r.adm2), keyNorm(r.mp2), adm2Core(r.adm2), adm2Core(r.mp2)].filter(Boolean));
+            keys.forEach(k => {
+              if (!adm2ProvinceSets.has(k)) adm2ProvinceSets.set(k, new Set());
+              adm2ProvinceSets.get(k).add(pCanon);
+            });
+          });
+
+
+          const adm2ToMp2List = new Map();
+          provRelations.forEach(r => {
+            const resolvedDistrict = resolveDbDistrict(r.mp2);
+            const keys = new Set([keyNorm(r.adm2), keyNorm(r.mp2), adm2Core(r.adm2), adm2Core(r.mp2)].filter(Boolean));
+            keys.forEach(k => {
+              if (!adm2ToMp2List.has(k)) adm2ToMp2List.set(k, []);
+              if (!adm2ToMp2List.get(k).includes(resolvedDistrict)) adm2ToMp2List.get(k).push(resolvedDistrict);
+            });
+          });
+
+
+          const featureToMp2 = new WeakMap();
+          features = districtsGeo.filter(f => {
+            const rawGeo = districtShape(f);
+            const gExact = keyNorm(rawGeo);
+            const gCore = adm2Core(rawGeo);
+            const candidates = adm2ToMp2List.get(gExact) || adm2ToMp2List.get(gCore);
+            if (!candidates || !candidates.length) return false;
+
+
+            const lookupKey = adm2ToMp2List.has(gExact) ? gExact : gCore;
+            const sharedAcrossProvinces = (adm2ProvinceSets.get(lookupKey)?.size || 0) > 1;
+            if (sharedAcrossProvinces && window.turf) {
+              try {
+                if (!turf.booleanPointInPolygon(turf.pointOnFeature(f), pf)) return false;
+              } catch {
+                return false;
+              }
+            }
+
+
+            if (candidates.length === 1) {
+              featureToMp2.set(f, candidates[0]);
+              return true;
+            }
+
+
+            const geoHasKota = /\bKOTA\b/.test(gExact);
+            const geoHasKab = /\b(KAB|KABUPATEN)\b/.test(gExact);
+            if (geoHasKota || geoHasKab) {
+              const explicit = candidates.find(c => geoHasKota ? /^KOTA\b/i.test(c) : !/^KOTA\b/i.test(c));
+              if (explicit) {
+                featureToMp2.set(f, explicit);
+                return true;
+              }
+            }
+
+
+            if (window.turf) {
+              const sameNameFeatures = districtsGeo.filter(feat => {
+                const fg = districtShape(feat);
+                if (keyNorm(fg) !== gExact && adm2Core(fg) !== gCore) return false;
+                if (!sharedAcrossProvinces) return true;
+                try { return turf.booleanPointInPolygon(turf.pointOnFeature(feat), pf); }
+                catch { return false; }
+              });
+              if (sameNameFeatures.length === 2) {
+                const sortedByArea = sameNameFeatures
+                  .map(feat => ({ feat, area: turf.area(feat) }))
+                  .sort((a, b) => a.area - b.area);
+                const kotaName = candidates.find(c => /^KOTA\b/i.test(c));
+                const kabName = candidates.find(c => !/^KOTA\b/i.test(c));
+                if (kotaName && kabName) {
+                  featureToMp2.set(sortedByArea[0].feat, kotaName);
+                  featureToMp2.set(sortedByArea[1].feat, kabName);
+                  return featureToMp2.has(f);
+                }
+              }
+            }
+
+
+            featureToMp2.set(f, candidates[0]);
+            return true;
+          });
+
+
+          match = f => featureToMp2.get(f) || null;
+          if (!features.length) throw Error('Batas kabupaten/kota tidak ditemukan untuk ' + selectedProv);
+          provinceExtent = L.geoJSON(pf).getBounds().extend(L.geoJSON(features).getBounds());
+        }
+
+
+        currentMatchFn = match;
+        const g = groupSelect.value;
+        const f = defs[g];
+        const mi = metricSelect.selectedIndex;
+
+
+        const grouped = groupRows(scope, isNational ? 'p' : 'd', g);
+        const vals = new Map(grouped.map(x => [x.name, values(x.a, f)[mi]]));
+        const nums = [...vals.values()].filter(Number.isFinite);
+        const max = Math.max(0, ...nums) || 1;
+        const color = v => v == null ? (cssVar('--map-empty') || '#e2e8f0') : v / max > 0.66 ? '#007376' : v / max > 0.33 ? '#16AF97' : (cssVar('--map-low') || '#cceae8');
+
+
+        currentValsMap = vals;
+        currentColorFn = color;
+
+
+        const matched = new Set();
+        if (layer) layer.remove();
+
+
+        const borderDefault = cssVar('--map-border') || '#cbd5e1';
+        layer = L.geoJSON(features, {
+          style: feature => {
+            const n = match(feature);
+            if (n) matched.add(n);
+            const selected = isFeatureSelected(n, selectedProv);
+            return {
+              fillColor: color(vals.get(n)),
+              fillOpacity: 0.88,
+              color: selected ? '#E4872D' : borderDefault,
+              weight: selected ? 3 : 1
+            };
+          },
+          onEachFeature: (feature, l) => {
+            const n = match(feature);
+            const v = vals.get(n);
+            const displayLabel = n || (isNational ? shape(feature) : districtShape(feature));
+            l.bindTooltip(
+              esc(displayLabel) + '<br>' +
+              esc(metricSelect.selectedLabel) + ': ' + esc(fmt(v)) +
+              (mi >= f.labels.length && v != null ? '%' : '')
+            );
+            l.on('click', () => {
+              if (!n) return;
+              if (isNational) {
+                clickedProvince = clickedProvince === n ? null : n;
+                clickedDistrict = null;
+              } else {
+                clickedProvince = selectedProv;
+                clickedDistrict = clickedDistrict === n ? null : n;
+              }
+              renderCards();
+              updateMapHighlight();
+            });
+          }
+        }).addTo(leafletMap);
+
+
+        const extent = isNational ? 'NASIONAL' : 'PROV:' + selectedProv;
+        const bounds = provinceExtent || layer.getBounds();
+        if (force || extent !== lastExtent || !currentFitBounds) {
+          fitMapTightly(bounds);
+          lastExtent = extent;
+        }
+
+
+        const missing = [...vals.keys()].filter(n => !matched.has(n));
+        $('mapLegend').innerHTML = '<span>0</span><i></i><span>' + esc(fmt(max)) + '</span><span>' + esc(tr.mapLegendSuffix) + '</span>';
+        $('mapNote').textContent =
+          (isNational ? tr.mapNoteClickProv : tr.mapNoteClickDist) +
+          tr.mapMatchedText(matched.size, vals.size) +
+          (missing.length ? tr.mapUnmatchedPrefix + missing.join(', ') + '.' : '');
+      } catch (e) {
+        if (run !== mapRun) return;
+        if (layer) { layer.remove(); layer = null; }
+        lastExtent = '';
+        currentFitBounds = null;
+        $('mapLegend').textContent = '';
+        $('mapNote').textContent = tr.mapUnavailable(e.message);
+      }
+    }
+
+
+    applyStaticTranslations();
+    load();
+  </script>
+</body>
+</html>
