@@ -1080,31 +1080,24 @@
     }
 
 
-    /* Main View Tabs (Peta | Peringkat | Rincian) */
+    /* Simple Header View Tabs (Peta | Peringkat | Rincian) */
     .view-tabs {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 4px;
-      margin-bottom: 16px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-      max-width: 100%;
-      overflow-x: auto;
+      flex-shrink: 0;
     }
 
 
     .view-tab-btn {
+      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      min-height: 36px;
-      padding: 7px 16px;
+      height: 34px;
+      padding: 0 12px;
       border: none;
-      border-radius: calc(var(--radius-md) - 3px);
+      border-radius: var(--radius-sm);
       background: transparent;
       color: var(--text-secondary);
       font-family: inherit;
@@ -1112,7 +1105,7 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      transition: background-color 0.15s ease, color 0.15s ease;
       touch-action: manipulation;
     }
 
@@ -1126,14 +1119,24 @@
     .view-tab-btn.is-active {
       background: var(--primary-light);
       color: var(--primary-text);
-      box-shadow: inset 0 0 0 1px var(--primary-border), 0 1px 2px rgba(15, 23, 42, 0.06);
     }
 
 
-    .view-tab-btn svg {
-      width: 15px;
-      height: 15px;
-      flex-shrink: 0;
+    .view-tabs-mobile {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px 8px;
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+
+    .view-tabs-mobile .view-tab-btn {
+      flex: 1 1 0;
+      height: 32px;
+      padding: 0 10px;
+      font-size: 12.5px;
     }
 
 
@@ -2085,6 +2088,16 @@
     }
 
 
+    @media (max-width: 1120px) {
+      .header-inner > .view-tabs {
+        display: none;
+      }
+      .view-tabs-mobile {
+        display: flex;
+      }
+    }
+
+
     /* Collapse all top-right header controls into hamburger menu on Tablet & Mobile */
     @media (max-width: 991px) {
       .header-inner {
@@ -2191,6 +2204,13 @@
           </div>
         </div>
       </div>
+
+
+      <nav class="view-tabs" role="tablist" aria-label="Menu tampilan dashboard">
+        <button id="tabBtnPeta" type="button" class="view-tab-btn is-active" role="tab" aria-selected="true" aria-controls="panelPeta" data-tab="peta">Peta</button>
+        <button id="tabBtnPeringkat" type="button" class="view-tab-btn" role="tab" aria-selected="false" aria-controls="panelPeringkat" data-tab="peringkat">Peringkat</button>
+        <button id="tabBtnRincian" type="button" class="view-tab-btn" role="tab" aria-selected="false" aria-controls="panelRincian" data-tab="rincian">Rincian</button>
+      </nav>
 
 
       <!-- Desktop Top-Right Actions -->
@@ -2305,6 +2325,11 @@
         </div>
       </div>
     </div>
+    <nav class="view-tabs view-tabs-mobile" role="tablist" aria-label="Menu tampilan dashboard">
+      <button type="button" class="view-tab-btn is-active" role="tab" aria-selected="true" aria-controls="panelPeta" data-tab="peta">Peta</button>
+      <button type="button" class="view-tab-btn" role="tab" aria-selected="false" aria-controls="panelPeringkat" data-tab="peringkat">Peringkat</button>
+      <button type="button" class="view-tab-btn" role="tab" aria-selected="false" aria-controls="panelRincian" data-tab="rincian">Rincian</button>
+    </nav>
   </header>
 
 
@@ -2356,35 +2381,6 @@
 
 
     <main>
-      <nav class="view-tabs" role="tablist" aria-label="Menu tampilan dashboard">
-        <button id="tabBtnPeta" type="button" class="view-tab-btn is-active" role="tab" aria-selected="true" aria-controls="panelPeta" data-tab="peta">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon>
-            <line x1="9" y1="3" x2="9" y2="18"></line>
-            <line x1="15" y1="6" x2="15" y2="21"></line>
-          </svg>
-          <span id="tabLabelPeta">Peta</span>
-        </button>
-        <button id="tabBtnPeringkat" type="button" class="view-tab-btn" role="tab" aria-selected="false" aria-controls="panelPeringkat" data-tab="peringkat">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="20" x2="18" y2="10"></line>
-            <line x1="12" y1="20" x2="12" y2="4"></line>
-            <line x1="6" y1="20" x2="6" y2="14"></line>
-          </svg>
-          <span id="tabLabelPeringkat">Peringkat</span>
-        </button>
-        <button id="tabBtnRincian" type="button" class="view-tab-btn" role="tab" aria-selected="false" aria-controls="panelRincian" data-tab="rincian">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-            <line x1="3" y1="9" x2="21" y2="9"></line>
-            <line x1="3" y1="15" x2="21" y2="15"></line>
-            <line x1="9" y1="9" x2="9" y2="21"></line>
-          </svg>
-          <span id="tabLabelRincian">Rincian</span>
-        </button>
-      </nav>
-
-
       <div id="panelPeta" class="hero-grid tab-panel" role="tabpanel" aria-labelledby="tabBtnPeta">
         <section class="card-panel">
           <div class="map-head">
@@ -2790,9 +2786,10 @@
       }
 
 
-      $('tabLabelPeta').textContent = tr.tabPeta;
-      $('tabLabelPeringkat').textContent = tr.tabPeringkat;
-      $('tabLabelRincian').textContent = tr.tabRincian;
+      const tabLabels = { peta: tr.tabPeta, peringkat: tr.tabPeringkat, rincian: tr.tabRincian };
+      document.querySelectorAll('.view-tab-btn[data-tab]').forEach(btn => {
+        if (tabLabels[btn.dataset.tab]) btn.textContent = tabLabels[btn.dataset.tab];
+      });
       $('rankingHeading').textContent = tr.rankingHeading;
       $('rankingSubheading').textContent = tr.rankingSubheading;
       $('rankLimitTop10').textContent = tr.rankTop10;
