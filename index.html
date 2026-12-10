@@ -1080,11 +1080,74 @@
     }
 
 
+    /* Main View Tabs (Peta | Peringkat | Rincian) */
+    .view-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+
+    .view-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 7px 16px;
+      border: none;
+      border-radius: calc(var(--radius-md) - 3px);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      touch-action: manipulation;
+    }
+
+
+    .view-tab-btn:hover {
+      background: var(--primary-light);
+      color: var(--primary-text);
+    }
+
+
+    .view-tab-btn.is-active {
+      background: var(--primary-light);
+      color: var(--primary-text);
+      box-shadow: inset 0 0 0 1px var(--primary-border), 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+
+    .view-tab-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+
+    .tab-panel.is-hidden {
+      display: none !important;
+    }
+
+
     /* Secondary Panels (Ranking & Target) */
     .panels {
       display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
       gap: 16px;
+      align-items: start;
     }
 
 
@@ -1291,9 +1354,197 @@
     }
 
 
+    .rank-chart-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+
+    .rank-chart-head .panel-title {
+      margin: 0 0 2px;
+    }
+
+
+    .rank-chart-sub {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+
+    .rank-limit-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      flex-shrink: 0;
+    }
+
+
+    .rank-limit-btn {
+      padding: 4px 9px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+
+    .rank-limit-btn:hover {
+      color: var(--primary-text);
+    }
+
+
+    .rank-limit-btn.is-active {
+      background: var(--surface);
+      color: var(--primary-text);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+
     #ranking {
-      max-height: 280px;
+      max-height: 460px;
       padding-right: 6px;
+    }
+
+
+    .rank-chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+
+    .rank-bar-item {
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+
+    .rank-bar-item:hover {
+      border-color: var(--primary-border);
+      background: var(--primary-light);
+    }
+
+
+    .rank-bar-item.is-top-1 {
+      border-color: var(--primary-border);
+    }
+
+
+    .rank-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+    }
+
+
+    .rank-bar-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+
+    .rank-bar-item.is-top-1 .rank-badge {
+      background: var(--brand-teal);
+      border-color: var(--brand-teal);
+      color: #ffffff;
+    }
+
+
+    .rank-bar-item.is-top-2 .rank-badge,
+    .rank-bar-item.is-top-3 .rank-badge {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary-text);
+    }
+
+
+    .rank-name {
+      color: var(--text-main);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+
+    .rank-meta {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+
+    .rank-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+
+    .rank-share {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+
+    .rank-track {
+      height: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+
+    .rank-fill {
+      display: block;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--brand-cyan), var(--brand-mint), var(--brand-teal));
+      transition: width 0.35s ease;
     }
 
 
@@ -1560,11 +1811,17 @@
       min-width: 0;
       margin-left: 7px;
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 400;
       letter-spacing: -0.01em;
       line-height: 1.25;
       color: var(--text-secondary);
       transition: color 0.15s ease;
+    }
+
+
+    #columnToggles,
+    #columnToggles * {
+      font-weight: 400 !important;
     }
 
 
@@ -2099,7 +2356,36 @@
 
 
     <main>
-      <div class="hero-grid">
+      <nav class="view-tabs" role="tablist" aria-label="Menu tampilan dashboard">
+        <button id="tabBtnPeta" type="button" class="view-tab-btn is-active" role="tab" aria-selected="true" aria-controls="panelPeta" data-tab="peta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon>
+            <line x1="9" y1="3" x2="9" y2="18"></line>
+            <line x1="15" y1="6" x2="15" y2="21"></line>
+          </svg>
+          <span id="tabLabelPeta">Peta</span>
+        </button>
+        <button id="tabBtnPeringkat" type="button" class="view-tab-btn" role="tab" aria-selected="false" aria-controls="panelPeringkat" data-tab="peringkat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span id="tabLabelPeringkat">Peringkat</span>
+        </button>
+        <button id="tabBtnRincian" type="button" class="view-tab-btn" role="tab" aria-selected="false" aria-controls="panelRincian" data-tab="rincian">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="3" y1="9" x2="21" y2="9"></line>
+            <line x1="3" y1="15" x2="21" y2="15"></line>
+            <line x1="9" y1="9" x2="9" y2="21"></line>
+          </svg>
+          <span id="tabLabelRincian">Rincian</span>
+        </button>
+      </nav>
+
+
+      <div id="panelPeta" class="hero-grid tab-panel" role="tabpanel" aria-labelledby="tabBtnPeta">
         <section class="card-panel">
           <div class="map-head">
             <h2 id="mapHeading" class="panel-title">Distribusi</h2>
@@ -2124,9 +2410,18 @@
       </div>
 
 
-      <div class="panels">
+      <div id="panelPeringkat" class="panels tab-panel is-hidden" role="tabpanel" aria-labelledby="tabBtnPeringkat">
         <section class="card-panel">
-          <h2 id="rankingHeading" class="panel-title">Peringkat wilayah</h2>
+          <div class="rank-chart-head">
+            <div>
+              <h2 id="rankingHeading" class="panel-title">Peringkat wilayah</h2>
+              <small id="rankingSubheading" class="rank-chart-sub">Grafik batang kinerja wilayah berdasarkan indikator terpilih.</small>
+            </div>
+            <div class="rank-limit-group" role="group" aria-label="Batas tampilan grafik">
+              <button id="rankLimitTop10" type="button" class="rank-limit-btn is-active" data-limit="10">Top 10</button>
+              <button id="rankLimitAll" type="button" class="rank-limit-btn" data-limit="0">Semua</button>
+            </div>
+          </div>
           <div class="scroll" id="ranking"></div>
         </section>
 
@@ -2139,7 +2434,7 @@
       </div>
 
 
-      <section class="card-panel">
+      <section id="panelRincian" class="card-panel tab-panel is-hidden" role="tabpanel" aria-labelledby="tabBtnRincian">
         <div class="tabletop">
           <div>
             <h2 id="tableHeading" class="panel-title">Rincian wilayah</h2>
@@ -2220,7 +2515,13 @@
         mapLegendSuffix: '- Abu-abu: data tidak tersedia / nama tidak cocok',
         mapUnavailable: msg => `Peta tidak tersedia: ${msg}. Gunakan tabel rincian wilayah.`,
         leafletUnavailable: 'Leaflet tidak tersedia. Periksa koneksi internet.',
+        tabPeta: 'Peta',
+        tabPeringkat: 'Peringkat',
+        tabRincian: 'Rincian',
         rankingHeading: 'Peringkat wilayah',
+        rankingSubheading: 'Grafik batang kinerja wilayah berdasarkan indikator terpilih.',
+        rankTop10: 'Top 10',
+        rankAll: 'Semua',
         targetHeading: 'Capaian target tracing',
         targetNote: 'Sumber: Capaian Lokus; seluruh populasi sesuai definisi sumber.',
         targetDistrictUnavailable: 'Target kabupaten/kota tidak tersedia.',
@@ -2299,7 +2600,13 @@
         mapLegendSuffix: '- Gray: data unavailable / unmatched name',
         mapUnavailable: msg => `Map unavailable: ${msg}. Use the regional breakdown table.`,
         leafletUnavailable: 'Leaflet is unavailable. Please check your internet connection.',
+        tabPeta: 'Map',
+        tabPeringkat: 'Ranking',
+        tabRincian: 'Details',
         rankingHeading: 'Regional ranking',
+        rankingSubheading: 'Regional performance bar chart for the selected indicator.',
+        rankTop10: 'Top 10',
+        rankAll: 'All',
         targetHeading: 'Tracing target achievement',
         targetNote: 'Source: Locus Achievement; total population per source definition.',
         targetDistrictUnavailable: 'District/city targets are unavailable.',
@@ -2345,6 +2652,7 @@
 
 
     let db, relationRows = [], exportRows = [], tableRows = [], tableShortHeaders = [], hiddenColumns = new Set(), sortColIdx = 0, sortDir = 1;
+    let activeTab = 'peta', rankLimit = 10;
     let clickedProvince = null, clickedDistrict = null;
     let leafletMap, layer, currentMatchFn, currentColorFn, currentValsMap, currentFitBounds = null, mapResizeObserver = null, boundaryCache = {}, pending = {}, mapRun = 0, lastExtent = '';
 
@@ -2482,7 +2790,13 @@
       }
 
 
+      $('tabLabelPeta').textContent = tr.tabPeta;
+      $('tabLabelPeringkat').textContent = tr.tabPeringkat;
+      $('tabLabelRincian').textContent = tr.tabRincian;
       $('rankingHeading').textContent = tr.rankingHeading;
+      $('rankingSubheading').textContent = tr.rankingSubheading;
+      $('rankLimitTop10').textContent = tr.rankTop10;
+      $('rankLimitAll').textContent = tr.rankAll;
       $('targetHeading').textContent = tr.targetHeading;
       $('targetNote').textContent = tr.targetNote;
       $('tableHeading').textContent = tr.tableHeading;
@@ -2962,7 +3276,7 @@
       const grouped = groupRows(rows, p ? 'd' : 'p', g)
         .map(x => ({ name: x.name, v: values(x.a, f)[mi] }))
         .sort((a, b) => (b.v ?? -1) - (a.v ?? -1));
-      $('ranking').innerHTML = bars(grouped, Math.max(1, ...grouped.map(x => x.v || 0)));
+      renderRankingChart(grouped, mi >= f.labels.length);
 
 
       const ts = db.targets.filter(x => !p || x.p === p || keyNorm(x.p) === keyNorm(p));
@@ -3134,6 +3448,74 @@
       drawTable();
     });
     $('search').addEventListener('input', drawTable);
+
+
+    function renderRankingChart(grouped, isPercentMetric) {
+      const visible = rankLimit > 0 ? grouped.slice(0, rankLimit) : grouped;
+      const maxVal = Math.max(1, ...grouped.map(x => x.v || 0));
+      const totalVal = grouped.reduce((acc, x) => acc + (x.v || 0), 0);
+      $('ranking').innerHTML = '<div class="rank-chart-list">' + visible.map((x, idx) => {
+        const rank = idx + 1;
+        const val = x.v;
+        const widthPct = Math.max(0, Math.min(100, ((val || 0) / maxVal) * 100));
+        const sharePct = !isPercentMetric && totalVal > 0 && val != null ? pct(val, totalVal) : null;
+        const valText = fmt(val) + (isPercentMetric && val != null ? '%' : '');
+        const topCls = rank <= 3 ? ' is-top-' + rank : '';
+        return '<div class="rank-bar-item' + topCls + '" title="' + esc(x.name + ': ' + valText) + '">' +
+          '<div class="rank-bar-row">' +
+            '<div class="rank-bar-left">' +
+              '<span class="rank-badge">#' + rank + '</span>' +
+              '<span class="rank-name">' + esc(x.name) + '</span>' +
+            '</div>' +
+            '<div class="rank-meta">' +
+              '<span class="rank-val">' + esc(valText) + '</span>' +
+              (sharePct != null ? '<span class="rank-share">(' + fmt(sharePct) + '%)</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="rank-track"><i class="rank-fill" style="width:' + widthPct + '%"></i></div>' +
+        '</div>';
+      }).join('') + '</div>';
+    }
+
+
+    function setActiveTab(tab) {
+      activeTab = tab;
+      const mapPanel = $('panelPeta');
+      const rankPanel = $('panelPeringkat');
+      const detailPanel = $('panelRincian');
+      mapPanel.classList.toggle('is-hidden', tab !== 'peta');
+      rankPanel.classList.toggle('is-hidden', tab !== 'peringkat');
+      detailPanel.classList.toggle('is-hidden', tab !== 'rincian');
+
+      document.querySelectorAll('.view-tab-btn[data-tab]').forEach(btn => {
+        const isCurrent = btn.dataset.tab === tab;
+        btn.classList.toggle('is-active', isCurrent);
+        btn.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+      });
+
+      if (tab === 'peta' && leafletMap) {
+        requestAnimationFrame(() => {
+          leafletMap.invalidateSize({ animate: false });
+          if (currentFitBounds) fitMapTightly(currentFitBounds);
+        });
+      }
+    }
+
+
+    document.querySelectorAll('.view-tab-btn[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+    });
+
+
+    document.querySelectorAll('.rank-limit-btn[data-limit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        rankLimit = Number(btn.dataset.limit);
+        document.querySelectorAll('.rank-limit-btn[data-limit]').forEach(b => {
+          b.classList.toggle('is-active', b === btn);
+        });
+        if (db) render(false);
+      });
+    });
 
 
     $('refresh').onclick = load;
