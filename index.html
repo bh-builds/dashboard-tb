@@ -1387,50 +1387,36 @@
     }
 
 
-    .rank-chart-controls {
+    .rank-sort-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      flex-shrink: 0;
-    }
-
-
-    .rank-limit-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      padding: 2px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--surface-subtle);
-      flex-shrink: 0;
-    }
-
-
-    .rank-limit-btn {
-      padding: 4px 9px;
-      border: none;
-      border-radius: 5px;
-      background: transparent;
-      color: var(--text-secondary);
+      gap: 5px;
+      padding: 4px 10px;
       font-family: inherit;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-
-    .rank-limit-btn:hover {
-      color: var(--primary-text);
-    }
-
-
-    .rank-limit-btn.is-active {
+      border-radius: 6px;
       background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+
+
+    .rank-sort-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
       color: var(--primary-text);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+
+    .rank-sort-btn svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
     }
 
 
@@ -2474,16 +2460,14 @@
               <h2 id="rankingHeading" class="panel-title">Peringkat wilayah</h2>
               <small id="rankingSubheading" class="rank-chart-sub">Grafik kinerja wilayah berdasarkan indikator terpilih.</small>
             </div>
-            <div class="rank-chart-controls">
-              <div id="rankSortGroup" class="rank-limit-group" role="group" aria-label="Urutan peringkat">
-                <button id="rankSortDesc" type="button" class="rank-limit-btn is-active" data-sort="desc" title="Tertinggi ke terendah">Desc</button>
-                <button id="rankSortAsc" type="button" class="rank-limit-btn" data-sort="asc" title="Terendah ke tertinggi">Asc</button>
-              </div>
-              <div id="rankLimitGroup" class="rank-limit-group" role="group" aria-label="Batas tampilan grafik">
-                <button id="rankLimitTop10" type="button" class="rank-limit-btn is-active" data-limit="10">Top 10</button>
-                <button id="rankLimitAll" type="button" class="rank-limit-btn" data-limit="0">Semua</button>
-              </div>
-            </div>
+            <button id="rankSortBtn" type="button" class="rank-sort-btn" aria-label="Urutan: tertinggi ke terendah (klik untuk balik)" title="Urutan: tertinggi ke terendah (klik untuk balik)">
+              <span id="rankSortLabel">Urutkan</span>
+              <svg id="rankSortIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18"/>
+                <path d="M6 12h12"/>
+                <path d="M9 18h6"/>
+              </svg>
+            </button>
           </div>
           <div class="scroll" id="ranking"></div>
         </section>
@@ -2583,12 +2567,9 @@
         tabRincian: 'Rincian',
         rankingHeading: 'Peringkat wilayah',
         rankingSubheading: 'Grafik kinerja wilayah berdasarkan indikator terpilih.',
-        rankSortAria: 'Urutan peringkat',
-        rankSortDescTitle: 'Tertinggi ke terendah',
-        rankSortAscTitle: 'Terendah ke tertinggi',
-        rankLimitAria: 'Batas tampilan grafik',
-        rankTop10: 'Top 10',
-        rankAll: 'Semua',
+        rankSortLabel: 'Urutkan',
+        rankSortDescTitle: 'Urutan: tertinggi ke terendah (klik untuk balik)',
+        rankSortAscTitle: 'Urutan: terendah ke tertinggi (klik untuk balik)',
         targetHeading: 'Capaian target tracing',
         targetNote: 'Sumber: Capaian Lokus; seluruh populasi sesuai definisi sumber.',
         targetDistrictUnavailable: 'Target kabupaten/kota tidak tersedia.',
@@ -2672,12 +2653,9 @@
         tabRincian: 'Details',
         rankingHeading: 'Regional ranking',
         rankingSubheading: 'Regional performance chart for the selected indicator.',
-        rankSortAria: 'Ranking order',
-        rankSortDescTitle: 'Highest to lowest',
-        rankSortAscTitle: 'Lowest to highest',
-        rankLimitAria: 'Chart display limit',
-        rankTop10: 'Top 10',
-        rankAll: 'All',
+        rankSortLabel: 'Sort',
+        rankSortDescTitle: 'Order: highest to lowest (click to reverse)',
+        rankSortAscTitle: 'Order: lowest to highest (click to reverse)',
         targetHeading: 'Tracing target achievement',
         targetNote: 'Source: Locus Achievement; total population per source definition.',
         targetDistrictUnavailable: 'District/city targets are unavailable.',
@@ -2723,7 +2701,7 @@
 
 
     let db, relationRows = [], exportRows = [], tableRows = [], tableShortHeaders = [], hiddenColumns = new Set(), sortColIdx = 0, sortDir = 1;
-    let activeTab = 'peta', rankLimit = 10, rankSort = 'desc';
+    let activeTab = 'peta', rankSort = 'desc';
     let clickedProvince = null, clickedDistrict = null;
     let leafletMap, layer, currentMatchFn, currentColorFn, currentValsMap, currentFitBounds = null, mapResizeObserver = null, boundaryCache = {}, pending = {}, mapRun = 0, lastExtent = '';
 
@@ -2868,12 +2846,7 @@
       });
       $('rankingHeading').textContent = tr.rankingHeading;
       $('rankingSubheading').textContent = tr.rankingSubheading;
-      $('rankSortGroup')?.setAttribute('aria-label', tr.rankSortAria);
-      $('rankSortDesc')?.setAttribute('title', tr.rankSortDescTitle);
-      $('rankSortAsc')?.setAttribute('title', tr.rankSortAscTitle);
-      $('rankLimitGroup')?.setAttribute('aria-label', tr.rankLimitAria);
-      $('rankLimitTop10').textContent = tr.rankTop10;
-      $('rankLimitAll').textContent = tr.rankAll;
+      updateRankSortButton();
       $('targetHeading').textContent = tr.targetHeading;
       $('targetNote').textContent = tr.targetNote;
       $('tableHeading').textContent = tr.tableHeading;
@@ -3527,6 +3500,26 @@
     $('search').addEventListener('input', drawTable);
 
 
+    const RANK_SORT_SVGS = {
+      desc: '<path d="M3 6h18"/><path d="M6 12h12"/><path d="M9 18h6"/>',
+      asc: '<path d="M9 6h6"/><path d="M6 12h12"/><path d="M3 18h18"/>'
+    };
+
+    function updateRankSortButton() {
+      const btn = $('rankSortBtn');
+      if (!btn) return;
+      const tr = tStr();
+      const isAsc = rankSort === 'asc';
+      const titleText = isAsc ? tr.rankSortAscTitle : tr.rankSortDescTitle;
+      const lbl = $('rankSortLabel');
+      const icon = $('rankSortIcon');
+      if (lbl) lbl.textContent = tr.rankSortLabel;
+      if (icon) icon.innerHTML = isAsc ? RANK_SORT_SVGS.asc : RANK_SORT_SVGS.desc;
+      btn.setAttribute('title', titleText);
+      btn.setAttribute('aria-label', titleText);
+    }
+
+
     function renderRankingChart(grouped, isPercentMetric) {
       const ranked = grouped.map((x, idx) => ({ ...x, rank: idx + 1 }));
       const ordered = rankSort === 'asc'
@@ -3537,10 +3530,9 @@
             return a.v - b.v;
           })
         : ranked;
-      const visible = rankLimit > 0 ? ordered.slice(0, rankLimit) : ordered;
       const maxVal = Math.max(1, ...grouped.map(x => x.v || 0));
       const totalVal = grouped.reduce((acc, x) => acc + (x.v || 0), 0);
-      $('ranking').innerHTML = '<div class="rank-chart-list">' + visible.map(x => {
+      $('ranking').innerHTML = '<div class="rank-chart-list">' + ordered.map(x => {
         const rank = x.rank;
         const val = x.v;
         const widthPct = Math.max(0, Math.min(100, ((val || 0) / maxVal) * 100));
@@ -3593,25 +3585,10 @@
     });
 
 
-    document.querySelectorAll('.rank-limit-btn[data-sort]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        rankSort = btn.dataset.sort === 'asc' ? 'asc' : 'desc';
-        document.querySelectorAll('.rank-limit-btn[data-sort]').forEach(b => {
-          b.classList.toggle('is-active', b === btn);
-        });
-        if (db) render(false);
-      });
-    });
-
-
-    document.querySelectorAll('.rank-limit-btn[data-limit]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        rankLimit = Number(btn.dataset.limit);
-        document.querySelectorAll('.rank-limit-btn[data-limit]').forEach(b => {
-          b.classList.toggle('is-active', b === btn);
-        });
-        if (db) render(false);
-      });
+    $('rankSortBtn')?.addEventListener('click', () => {
+      rankSort = rankSort === 'desc' ? 'asc' : 'desc';
+      updateRankSortButton();
+      if (db) render(false);
     });
 
 
