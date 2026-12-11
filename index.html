@@ -1524,208 +1524,6 @@
     }
 
 
-    .target-chart-divider {
-      margin: 14px 0 12px;
-      border: 0;
-      border-top: 1px solid var(--border);
-    }
-
-
-    .target-chart-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-
-
-    .target-chart-title {
-      margin: 0;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-
-    .target-chart-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-
-    .target-chart-controls .search-input {
-      flex: 1 1 140px;
-      min-width: 120px;
-      min-height: 30px;
-      font-size: 12px;
-      padding: 4px 10px;
-    }
-
-
-    .target-sort-select {
-      min-height: 30px;
-      padding: 4px 8px;
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 600;
-      border-radius: 6px;
-      background: var(--surface);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-strong);
-      cursor: pointer;
-    }
-
-
-    .target-legend {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-
-    .target-legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-
-    .target-legend-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 2px;
-      display: inline-block;
-      flex-shrink: 0;
-    }
-
-
-    .target-legend-dot.is-target {
-      background: var(--brand-teal);
-    }
-
-
-    .target-legend-dot.is-actual {
-      background: var(--brand-amber);
-    }
-
-
-    #targetCompareList {
-      max-height: 295px;
-      padding-right: 4px;
-    }
-
-
-    .target-cmp-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-
-    .target-cmp-item {
-      padding: 7px 9px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
-
-
-    .target-cmp-item.is-selected {
-      border-color: var(--primary-border);
-      background: var(--primary-light);
-    }
-
-
-    .target-cmp-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 5px;
-      font-size: 12px;
-    }
-
-
-    .target-cmp-prov {
-      font-weight: 600;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-
-    .target-cmp-pct {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--amber-text);
-      flex-shrink: 0;
-    }
-
-
-    .target-cmp-bars {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-
-    .target-cmp-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: center;
-      gap: 8px;
-    }
-
-
-    .target-cmp-track {
-      height: 7px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-
-
-    .target-cmp-fill {
-      display: block;
-      height: 100%;
-      border-radius: 99px;
-      transition: width 0.3s ease;
-    }
-
-
-    .target-cmp-fill.is-target {
-      background: linear-gradient(90deg, var(--brand-cyan), var(--brand-teal));
-    }
-
-
-    .target-cmp-fill.is-actual {
-      background: linear-gradient(90deg, #fbbf24, var(--brand-amber));
-    }
-
-
-    .target-cmp-num {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-      min-width: 62px;
-      text-align: right;
-    }
-
-
     .panel-footnote {
       display: block;
       margin-top: 8px;
@@ -2539,34 +2337,6 @@
         <section class="card-panel">
           <h2 id="targetHeading" class="panel-title">Capaian target tracing</h2>
           <div id="target"></div>
-
-          <hr class="target-chart-divider">
-          <div class="target-chart-head">
-            <h3 id="targetCompareHeading" class="target-chart-title">Perbandingan Target vs Realisasi per Provinsi</h3>
-          </div>
-          <div class="target-chart-controls">
-            <input id="targetProvSearch" class="search-input" type="search" placeholder="Cari provinsi..." aria-label="Cari provinsi pada grafik target">
-            <select id="targetSortBy" class="target-sort-select" aria-label="Kriteria sortir grafik target">
-              <option value="pct">Urut: % Capaian</option>
-              <option value="actual">Urut: Realisasi</option>
-              <option value="target">Urut: Target Orang</option>
-              <option value="name">Urut: Nama Provinsi</option>
-            </select>
-            <button id="targetSortDirBtn" type="button" class="rank-sort-btn" title="Urutan: tertinggi ke terendah (klik untuk balik)" aria-label="Urutan: tertinggi ke terendah (klik untuk balik)">
-              <span id="targetSortDirLabel">Urutkan</span>
-              <svg id="targetSortDirIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 6h18"/>
-                <path d="M6 12h12"/>
-                <path d="M9 18h6"/>
-              </svg>
-            </button>
-          </div>
-          <div class="target-legend">
-            <span class="target-legend-item"><i class="target-legend-dot is-target"></i><span id="legendTargetLabel">Target Orang Dilakukan Tracing</span></span>
-            <span class="target-legend-item"><i class="target-legend-dot is-actual"></i><span id="legendActualLabel">Jumlah Orang Dilakukan Tracing*</span></span>
-          </div>
-          <div class="scroll" id="targetCompareList"></div>
-
           <small id="targetNote" class="panel-footnote">Sumber: Capaian Lokus; seluruh populasi sesuai definisi sumber.</small>
         </section>
       </div>
@@ -2665,18 +2435,6 @@
         targetPeople: 'Target orang',
         targetRealization: 'Realisasi',
         targetAchievement: 'Capaian terhadap target',
-        targetCompareHeading: 'Perbandingan Target vs Realisasi per Provinsi',
-        targetSearchPlaceholder: 'Cari provinsi...',
-        targetSearchAria: 'Cari provinsi pada grafik target',
-        targetSortByAria: 'Kriteria sortir grafik target',
-        targetSortOptPct: 'Urut: % Capaian',
-        targetSortOptActual: 'Urut: Realisasi',
-        targetSortOptTarget: 'Urut: Target Orang',
-        targetSortOptName: 'Urut: Nama Provinsi',
-        legendTargetLabel: 'Target Orang Dilakukan Tracing',
-        legendActualLabel: 'Jumlah Orang Dilakukan Tracing*',
-        tooltipTargetPeople: 'Target Orang',
-        tooltipActualPeople: 'Realisasi Tracing*',
         tableHeading: 'Rincian wilayah',
         tableSubheading: 'Klik judul kolom untuk mengurutkan data.',
         searchPlaceholder: 'Cari provinsi / kabupaten...',
@@ -2760,18 +2518,6 @@
         targetPeople: 'Target individuals',
         targetRealization: 'Achievement',
         targetAchievement: 'Progress toward target',
-        targetCompareHeading: 'Target vs. Realization by Province',
-        targetSearchPlaceholder: 'Search province...',
-        targetSearchAria: 'Search province in target chart',
-        targetSortByAria: 'Target chart sort criterion',
-        targetSortOptPct: 'Sort: % Achievement',
-        targetSortOptActual: 'Sort: Realization',
-        targetSortOptTarget: 'Sort: Target Individuals',
-        targetSortOptName: 'Sort: Province Name',
-        legendTargetLabel: 'Target Individuals Traced',
-        legendActualLabel: 'Individuals Traced*',
-        tooltipTargetPeople: 'Target Individuals',
-        tooltipActualPeople: 'Individuals Traced*',
         tableHeading: 'Regional breakdown',
         tableSubheading: 'Click column headers to sort data.',
         searchPlaceholder: 'Search province / district...',
@@ -2810,7 +2556,7 @@
 
 
     let db, relationRows = [], exportRows = [], tableRows = [], tableShortHeaders = [], hiddenColumns = new Set(), sortColIdx = 0, sortDir = 1;
-    let rankSort = 'desc', targetSortBy = 'pct', targetSortDir = 'desc';
+    let rankSort = 'desc';
     let clickedProvince = null, clickedDistrict = null;
     let leafletMap, layer, currentMatchFn, currentColorFn, currentValsMap, currentFitBounds = null, mapResizeObserver = null, boundaryCache = {}, pending = {}, mapRun = 0, lastExtent = '';
 
@@ -2952,27 +2698,6 @@
       $('rankingSubheading').textContent = tr.rankingSubheading;
       updateRankSortButton();
       $('targetHeading').textContent = tr.targetHeading;
-      if ($('targetCompareHeading')) $('targetCompareHeading').textContent = tr.targetCompareHeading;
-      if ($('targetProvSearch')) {
-        $('targetProvSearch').placeholder = tr.targetSearchPlaceholder;
-        $('targetProvSearch').setAttribute('aria-label', tr.targetSearchAria);
-      }
-      const sortSel = $('targetSortBy');
-      if (sortSel) {
-        sortSel.setAttribute('aria-label', tr.targetSortByAria);
-        const optMap = {
-          pct: tr.targetSortOptPct,
-          actual: tr.targetSortOptActual,
-          target: tr.targetSortOptTarget,
-          name: tr.targetSortOptName
-        };
-        Array.from(sortSel.options).forEach(opt => {
-          if (optMap[opt.value]) opt.textContent = optMap[opt.value];
-        });
-      }
-      if ($('legendTargetLabel')) $('legendTargetLabel').textContent = tr.legendTargetLabel;
-      if ($('legendActualLabel')) $('legendActualLabel').textContent = tr.legendActualLabel;
-      updateTargetSortButton();
       $('targetNote').textContent = tr.targetNote;
       $('tableHeading').textContent = tr.tableHeading;
       $('tableSubheading').textContent = tr.tableSubheading;
@@ -3469,8 +3194,6 @@
           '<div class="target-pct">' + fmt(pct(act, t)) + '%</div>' +
           bars([{ name: tr.targetAchievement, v: act }], t);
 
-      renderTargetComparisonChart(p);
-
 
       tableRows = [[tr.colProvince, tr.colDistrict, ...labels], ...rows.map(r => [r.p, r.d, ...values(r[g], f)])];
       tableShortHeaders = [tr.colProvince, tr.colDistrict, ...shortLabels];
@@ -3687,96 +3410,6 @@
       rankSort = rankSort === 'desc' ? 'asc' : 'desc';
       updateRankSortButton();
       if (db) render(false);
-    });
-
-
-    function updateTargetSortButton() {
-      const btn = $('targetSortDirBtn');
-      if (!btn) return;
-      const tr = tStr();
-      const isAsc = targetSortDir === 'asc';
-      const titleText = isAsc ? tr.rankSortAscTitle : tr.rankSortDescTitle;
-      const lbl = $('targetSortDirLabel');
-      const icon = $('targetSortDirIcon');
-      if (lbl) lbl.textContent = tr.rankSortLabel;
-      if (icon) icon.innerHTML = isAsc ? RANK_SORT_SVGS.asc : RANK_SORT_SVGS.desc;
-      btn.setAttribute('title', titleText);
-      btn.setAttribute('aria-label', titleText);
-    }
-
-
-    function renderTargetComparisonChart(selectedProv) {
-      const container = $('targetCompareList');
-      if (!container || !db || !Array.isArray(db.targets)) return;
-
-      const tr = tStr();
-      const locale = currentLang === 'en' ? 'en' : 'id';
-      const query = ($('targetProvSearch')?.value || '').trim().toLocaleLowerCase(locale);
-
-      const items = db.targets
-        .filter(x => x && x.p && keyNorm(x.p) !== 'NASIONAL' && keyNorm(x.p) !== 'INDONESIA')
-        .map(x => ({
-          p: x.p,
-          t: Number.isFinite(x.t) ? x.t : 0,
-          a: Number.isFinite(x.a) ? x.a : 0,
-          pctVal: x.t > 0 && Number.isFinite(x.a) ? (100 * x.a) / x.t : null
-        }))
-        .filter(x => !query || x.p.toLocaleLowerCase(locale).includes(query));
-
-      const dir = targetSortDir === 'asc' ? 1 : -1;
-      items.sort((a, b) => {
-        if (targetSortBy === 'name') return dir * a.p.localeCompare(b.p, locale);
-        const va = targetSortBy === 'target' ? a.t : targetSortBy === 'actual' ? a.a : (a.pctVal ?? -1);
-        const vb = targetSortBy === 'target' ? b.t : targetSortBy === 'actual' ? b.a : (b.pctVal ?? -1);
-        return dir * (va - vb);
-      });
-
-      const maxPeople = Math.max(1, ...items.flatMap(x => [x.t, x.a]));
-
-      if (!items.length) {
-        container.innerHTML = '<p class="panel-footnote">' + esc(tr.comboEmpty) + '</p>';
-        return;
-      }
-
-      container.innerHTML = '<div class="target-cmp-list">' + items.map(x => {
-        const wTarget = Math.max(0, Math.min(100, (x.t / maxPeople) * 100));
-        const wActual = Math.max(0, Math.min(100, (x.a / maxPeople) * 100));
-        const isSel = selectedProv && (x.p === selectedProv || keyNorm(x.p) === keyNorm(selectedProv));
-        return '<div class="target-cmp-item' + (isSel ? ' is-selected' : '') + '">' +
-          '<div class="target-cmp-top">' +
-            '<span class="target-cmp-prov" title="' + esc(x.p) + '">' + esc(x.p) + '</span>' +
-            '<span class="target-cmp-pct">' + (x.pctVal != null ? fmt(x.pctVal) + '%' : '-') + '</span>' +
-          '</div>' +
-          '<div class="target-cmp-bars">' +
-            '<div class="target-cmp-row" title="' + esc(tr.tooltipTargetPeople + ': ' + fmt(x.t)) + '">' +
-              '<div class="target-cmp-track"><i class="target-cmp-fill is-target" style="width:' + wTarget + '%"></i></div>' +
-              '<span class="target-cmp-num">' + esc(fmt(x.t)) + '</span>' +
-            '</div>' +
-            '<div class="target-cmp-row" title="' + esc(tr.tooltipActualPeople + ': ' + fmt(x.a)) + '">' +
-              '<div class="target-cmp-track"><i class="target-cmp-fill is-actual" style="width:' + wActual + '%"></i></div>' +
-              '<span class="target-cmp-num">' + esc(fmt(x.a)) + '</span>' +
-            '</div>' +
-          '</div>' +
-        '</div>';
-      }).join('') + '</div>';
-    }
-
-
-    $('targetProvSearch')?.addEventListener('input', () => {
-      if (db) renderTargetComparisonChart(provinceSelect.value);
-    });
-
-
-    $('targetSortBy')?.addEventListener('change', e => {
-      targetSortBy = e.target.value;
-      if (db) renderTargetComparisonChart(provinceSelect.value);
-    });
-
-
-    $('targetSortDirBtn')?.addEventListener('click', () => {
-      targetSortDir = targetSortDir === 'desc' ? 'asc' : 'desc';
-      updateTargetSortButton();
-      if (db) renderTargetComparisonChart(provinceSelect.value);
     });
 
 
