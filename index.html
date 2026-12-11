@@ -1387,6 +1387,15 @@
     }
 
 
+    .rank-chart-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+
     .rank-limit-group {
       display: inline-flex;
       align-items: center;
@@ -2465,9 +2474,15 @@
               <h2 id="rankingHeading" class="panel-title">Peringkat wilayah</h2>
               <small id="rankingSubheading" class="rank-chart-sub">Grafik kinerja wilayah berdasarkan indikator terpilih.</small>
             </div>
-            <div class="rank-limit-group" role="group" aria-label="Batas tampilan grafik">
-              <button id="rankLimitTop10" type="button" class="rank-limit-btn is-active" data-limit="10">Top 10</button>
-              <button id="rankLimitAll" type="button" class="rank-limit-btn" data-limit="0">Semua</button>
+            <div class="rank-chart-controls">
+              <div id="rankSortGroup" class="rank-limit-group" role="group" aria-label="Urutan peringkat">
+                <button id="rankSortDesc" type="button" class="rank-limit-btn is-active" data-sort="desc" title="Tertinggi ke terendah">Desc</button>
+                <button id="rankSortAsc" type="button" class="rank-limit-btn" data-sort="asc" title="Terendah ke tertinggi">Asc</button>
+              </div>
+              <div id="rankLimitGroup" class="rank-limit-group" role="group" aria-label="Batas tampilan grafik">
+                <button id="rankLimitTop10" type="button" class="rank-limit-btn is-active" data-limit="10">Top 10</button>
+                <button id="rankLimitAll" type="button" class="rank-limit-btn" data-limit="0">Semua</button>
+              </div>
             </div>
           </div>
           <div class="scroll" id="ranking"></div>
@@ -2568,6 +2583,10 @@
         tabRincian: 'Rincian',
         rankingHeading: 'Peringkat wilayah',
         rankingSubheading: 'Grafik kinerja wilayah berdasarkan indikator terpilih.',
+        rankSortAria: 'Urutan peringkat',
+        rankSortDescTitle: 'Tertinggi ke terendah',
+        rankSortAscTitle: 'Terendah ke tertinggi',
+        rankLimitAria: 'Batas tampilan grafik',
         rankTop10: 'Top 10',
         rankAll: 'Semua',
         targetHeading: 'Capaian target tracing',
@@ -2653,6 +2672,10 @@
         tabRincian: 'Details',
         rankingHeading: 'Regional ranking',
         rankingSubheading: 'Regional performance chart for the selected indicator.',
+        rankSortAria: 'Ranking order',
+        rankSortDescTitle: 'Highest to lowest',
+        rankSortAscTitle: 'Lowest to highest',
+        rankLimitAria: 'Chart display limit',
         rankTop10: 'Top 10',
         rankAll: 'All',
         targetHeading: 'Tracing target achievement',
@@ -2700,7 +2723,7 @@
 
 
     let db, relationRows = [], exportRows = [], tableRows = [], tableShortHeaders = [], hiddenColumns = new Set(), sortColIdx = 0, sortDir = 1;
-    let activeTab = 'peta', rankLimit = 10;
+    let activeTab = 'peta', rankLimit = 10, rankSort = 'desc';
     let clickedProvince = null, clickedDistrict = null;
     let leafletMap, layer, currentMatchFn, currentColorFn, currentValsMap, currentFitBounds = null, mapResizeObserver = null, boundaryCache = {}, pending = {}, mapRun = 0, lastExtent = '';
 
@@ -2845,6 +2868,10 @@
       });
       $('rankingHeading').textContent = tr.rankingHeading;
       $('rankingSubheading').textContent = tr.rankingSubheading;
+      $('rankSortGroup')?.setAttribute('aria-label', tr.rankSortAria);
+      $('rankSortDesc')?.setAttribute('title', tr.rankSortDescTitle);
+      $('rankSortAsc')?.setAttribute('title', tr.rankSortAscTitle);
+      $('rankLimitGroup')?.setAttribute('aria-label', tr.rankLimitAria);
       $('rankLimitTop10').textContent = tr.rankTop10;
       $('rankLimitAll').textContent = tr.rankAll;
       $('targetHeading').textContent = tr.targetHeading;
@@ -3501,17 +3528,26 @@
 
 
     function renderRankingChart(grouped, isPercentMetric) {
-      const visible = rankLimit > 0 ? grouped.slice(0, rankLimit) : grouped;
+      const ranked = grouped.map((x, idx) => ({ ...x, rank: idx + 1 }));
+      const ordered = rankSort === 'asc'
+        ? [...ranked].sort((a, b) => {
+            if (a.v == null && b.v == null) return 0;
+            if (a.v == null) return 1;
+            if (b.v == null) return -1;
+            return a.v - b.v;
+          })
+        : ranked;
+      const visible = rankLimit > 0 ? ordered.slice(0, rankLimit) : ordered;
       const maxVal = Math.max(1, ...grouped.map(x => x.v || 0));
       const totalVal = grouped.reduce((acc, x) => acc + (x.v || 0), 0);
-      $('ranking').innerHTML = '<div class="rank-chart-list">' + visible.map((x, idx) => {
-        const rank = idx + 1;
+      $('ranking').innerHTML = '<div class="rank-chart-list">' + visible.map(x => {
+        const rank = x.rank;
         const val = x.v;
         const widthPct = Math.max(0, Math.min(100, ((val || 0) / maxVal) * 100));
         const sharePct = !isPercentMetric && totalVal > 0 && val != null ? pct(val, totalVal) : null;
         const valText = fmt(val) + (isPercentMetric && val != null ? '%' : '');
         const topCls = rank <= 3 ? ' is-top-' + rank : '';
-        return '<div class="rank-bar-item' + topCls + '" title="' + esc(x.name + ': ' + valText) + '">' +
+        return '<div class="rank-bar-item' + topCls + '" title="' + esc('#' + rank + ' ' + x.name + ': ' + valText) + '">' +
           '<div class="rank-bar-row">' +
             '<div class="rank-bar-left">' +
               '<span class="rank-badge">#' + rank + '</span>' +
@@ -3554,6 +3590,17 @@
 
     document.querySelectorAll('.view-tab-btn[data-tab]').forEach(btn => {
       btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+    });
+
+
+    document.querySelectorAll('.rank-limit-btn[data-sort]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        rankSort = btn.dataset.sort === 'asc' ? 'asc' : 'desc';
+        document.querySelectorAll('.rank-limit-btn[data-sort]').forEach(b => {
+          b.classList.toggle('is-active', b === btn);
+        });
+        if (db) render(false);
+      });
     });
 
 
