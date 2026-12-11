@@ -1080,79 +1080,6 @@
     }
 
 
-    /* Simple Header View Tabs (Peta | Peringkat | Rincian) */
-    .view-tabs {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-
-    .view-tab-btn {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 34px;
-      padding: 0 12px;
-      border: none;
-      border-radius: var(--radius-sm);
-      background: transparent;
-      color: var(--text-secondary);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 0.15s ease, color 0.15s ease;
-      touch-action: manipulation;
-    }
-
-
-    .view-tab-btn svg {
-      width: 14px;
-      height: 14px;
-      flex-shrink: 0;
-    }
-
-
-    .view-tab-btn:hover {
-      background: var(--primary-light);
-      color: var(--primary-text);
-    }
-
-
-    .view-tab-btn.is-active {
-      background: var(--primary-light);
-      color: var(--primary-text);
-    }
-
-
-    .view-tabs-mobile {
-      display: none;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 16px 8px;
-      border-top: 1px solid var(--border);
-      overflow-x: auto;
-    }
-
-
-    .view-tabs-mobile .view-tab-btn {
-      flex: 1 1 0;
-      height: 32px;
-      padding: 0 10px;
-      font-size: 12.5px;
-    }
-
-
-    .tab-panel.is-hidden {
-      display: none !important;
-    }
-
-
     /* Secondary Panels (Ranking & Target) */
     .panels {
       display: grid;
@@ -2091,16 +2018,6 @@
     }
 
 
-    @media (max-width: 1120px) {
-      .header-inner > .view-tabs {
-        display: none;
-      }
-      .view-tabs-mobile {
-        display: flex;
-      }
-    }
-
-
     /* Collapse all top-right header controls into hamburger menu on Tablet & Mobile */
     @media (max-width: 991px) {
       .header-inner {
@@ -2207,35 +2124,6 @@
           </div>
         </div>
       </div>
-
-
-      <nav class="view-tabs" role="tablist" aria-label="Menu tampilan dashboard">
-        <button id="tabBtnPeta" type="button" class="view-tab-btn is-active" role="tab" aria-selected="true" aria-controls="panelPeta" data-tab="peta">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon>
-            <line x1="9" y1="3" x2="9" y2="18"></line>
-            <line x1="15" y1="6" x2="15" y2="21"></line>
-          </svg>
-          <span class="view-tab-label">Peta</span>
-        </button>
-        <button id="tabBtnPeringkat" type="button" class="view-tab-btn" role="tab" aria-selected="false" aria-controls="panelPeringkat" data-tab="peringkat">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="20" x2="18" y2="10"></line>
-            <line x1="12" y1="20" x2="12" y2="4"></line>
-            <line x1="6" y1="20" x2="6" y2="14"></line>
-          </svg>
-          <span class="view-tab-label">Peringkat</span>
-        </button>
-        <button id="tabBtnRincian" type="button" class="view-tab-btn" role="tab" aria-selected="false" aria-controls="panelRincian" data-tab="rincian">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-            <line x1="3" y1="9" x2="21" y2="9"></line>
-            <line x1="3" y1="15" x2="21" y2="15"></line>
-            <line x1="9" y1="9" x2="9" y2="21"></line>
-          </svg>
-          <span class="view-tab-label">Rincian</span>
-        </button>
-      </nav>
 
 
       <!-- Desktop Top-Right Actions -->
@@ -2350,33 +2238,6 @@
         </div>
       </div>
     </div>
-    <nav class="view-tabs view-tabs-mobile" role="tablist" aria-label="Menu tampilan dashboard">
-      <button type="button" class="view-tab-btn is-active" role="tab" aria-selected="true" aria-controls="panelPeta" data-tab="peta">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon>
-          <line x1="9" y1="3" x2="9" y2="18"></line>
-          <line x1="15" y1="6" x2="15" y2="21"></line>
-        </svg>
-        <span class="view-tab-label">Peta</span>
-      </button>
-      <button type="button" class="view-tab-btn" role="tab" aria-selected="false" aria-controls="panelPeringkat" data-tab="peringkat">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="18" y1="20" x2="18" y2="10"></line>
-          <line x1="12" y1="20" x2="12" y2="4"></line>
-          <line x1="6" y1="20" x2="6" y2="14"></line>
-        </svg>
-        <span class="view-tab-label">Peringkat</span>
-      </button>
-      <button type="button" class="view-tab-btn" role="tab" aria-selected="false" aria-controls="panelRincian" data-tab="rincian">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-          <line x1="3" y1="9" x2="21" y2="9"></line>
-          <line x1="3" y1="15" x2="21" y2="15"></line>
-          <line x1="9" y1="9" x2="9" y2="21"></line>
-        </svg>
-        <span class="view-tab-label">Rincian</span>
-      </button>
-    </nav>
   </header>
 
 
@@ -2428,7 +2289,7 @@
 
 
     <main>
-      <div id="panelPeta" class="hero-grid tab-panel" role="tabpanel" aria-labelledby="tabBtnPeta">
+      <div id="panelPeta" class="hero-grid">
         <section class="card-panel">
           <div class="map-head">
             <h2 id="mapHeading" class="panel-title">Distribusi</h2>
@@ -2453,7 +2314,7 @@
       </div>
 
 
-      <div id="panelPeringkat" class="panels tab-panel is-hidden" role="tabpanel" aria-labelledby="tabBtnPeringkat">
+      <div id="panelPeringkat" class="panels">
         <section class="card-panel">
           <div class="rank-chart-head">
             <div>
@@ -2481,7 +2342,7 @@
       </div>
 
 
-      <section id="panelRincian" class="card-panel tab-panel is-hidden" role="tabpanel" aria-labelledby="tabBtnRincian">
+      <section id="panelRincian" class="card-panel">
         <div class="tabletop">
           <div>
             <h2 id="tableHeading" class="panel-title">Rincian wilayah</h2>
@@ -2562,9 +2423,6 @@
         mapLegendSuffix: '- Abu-abu: data tidak tersedia / nama tidak cocok',
         mapUnavailable: msg => `Peta tidak tersedia: ${msg}. Gunakan tabel rincian wilayah.`,
         leafletUnavailable: 'Leaflet tidak tersedia. Periksa koneksi internet.',
-        tabPeta: 'Peta',
-        tabPeringkat: 'Peringkat',
-        tabRincian: 'Rincian',
         rankingHeading: 'Peringkat wilayah',
         rankingSubheading: 'Grafik kinerja wilayah berdasarkan indikator terpilih.',
         rankSortLabel: 'Urutkan',
@@ -2648,9 +2506,6 @@
         mapLegendSuffix: '- Gray: data unavailable / unmatched name',
         mapUnavailable: msg => `Map unavailable: ${msg}. Use the regional breakdown table.`,
         leafletUnavailable: 'Leaflet is unavailable. Please check your internet connection.',
-        tabPeta: 'Map',
-        tabPeringkat: 'Ranking',
-        tabRincian: 'Details',
         rankingHeading: 'Regional ranking',
         rankingSubheading: 'Regional performance chart for the selected indicator.',
         rankSortLabel: 'Sort',
@@ -2701,7 +2556,7 @@
 
 
     let db, relationRows = [], exportRows = [], tableRows = [], tableShortHeaders = [], hiddenColumns = new Set(), sortColIdx = 0, sortDir = 1;
-    let activeTab = 'peta', rankSort = 'desc';
+    let rankSort = 'desc';
     let clickedProvince = null, clickedDistrict = null;
     let leafletMap, layer, currentMatchFn, currentColorFn, currentValsMap, currentFitBounds = null, mapResizeObserver = null, boundaryCache = {}, pending = {}, mapRun = 0, lastExtent = '';
 
@@ -2839,11 +2694,6 @@
       }
 
 
-      const tabLabels = { peta: tr.tabPeta, peringkat: tr.tabPeringkat, rincian: tr.tabRincian };
-      document.querySelectorAll('.view-tab-btn[data-tab]').forEach(btn => {
-        const lbl = btn.querySelector('.view-tab-label');
-        if (lbl && tabLabels[btn.dataset.tab]) lbl.textContent = tabLabels[btn.dataset.tab];
-      });
       $('rankingHeading').textContent = tr.rankingHeading;
       $('rankingSubheading').textContent = tr.rankingSubheading;
       updateRankSortButton();
@@ -3554,35 +3404,6 @@
         '</div>';
       }).join('') + '</div>';
     }
-
-
-    function setActiveTab(tab) {
-      activeTab = tab;
-      const mapPanel = $('panelPeta');
-      const rankPanel = $('panelPeringkat');
-      const detailPanel = $('panelRincian');
-      mapPanel.classList.toggle('is-hidden', tab !== 'peta');
-      rankPanel.classList.toggle('is-hidden', tab !== 'peringkat');
-      detailPanel.classList.toggle('is-hidden', tab !== 'rincian');
-
-      document.querySelectorAll('.view-tab-btn[data-tab]').forEach(btn => {
-        const isCurrent = btn.dataset.tab === tab;
-        btn.classList.toggle('is-active', isCurrent);
-        btn.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
-      });
-
-      if (tab === 'peta' && leafletMap) {
-        requestAnimationFrame(() => {
-          leafletMap.invalidateSize({ animate: false });
-          if (currentFitBounds) fitMapTightly(currentFitBounds);
-        });
-      }
-    }
-
-
-    document.querySelectorAll('.view-tab-btn[data-tab]').forEach(btn => {
-      btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
-    });
 
 
     $('rankSortBtn')?.addEventListener('click', () => {
