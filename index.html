@@ -1494,20 +1494,9 @@
     }
 
 
-    .target-pct {
-      font-family: var(--font-mono);
-      font-size: 26px;
-      font-weight: 800;
-      color: var(--amber-text);
-      margin: 8px 0;
-      letter-spacing: -0.02em;
-      text-align: center;
-    }
-
-
     .target-stats {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
       margin: 8px 0 10px;
     }
@@ -1517,7 +1506,8 @@
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 8px 11px;
+      padding: 8px 10px;
+      min-width: 0;
     }
 
 
@@ -1526,14 +1516,28 @@
       font-size: 11px;
       font-weight: 600;
       color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
 
     .target-stat b {
+      display: block;
       font-family: var(--font-mono);
-      font-size: 15px;
+      font-size: 14.5px;
       color: var(--text-main);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+
+    .target-stat b.target-pct {
+      font-weight: 800;
+      color: var(--amber-text);
+      letter-spacing: -0.02em;
     }
 
 
@@ -1618,11 +1622,16 @@
     }
 
 
+    #panelRincian {
+      margin-top: 10px;
+    }
+
+
     .clustered-yaxis {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      height: 190px;
+      height: 135px;
       padding-bottom: 1px;
       font-family: var(--font-mono);
       font-size: 10px;
@@ -1644,7 +1653,7 @@
       display: flex;
       align-items: flex-end;
       gap: 8px;
-      height: 190px;
+      height: 135px;
       min-width: max-content;
       padding: 0 6px;
       border-bottom: 1px solid var(--border-strong);
@@ -1678,13 +1687,26 @@
     }
 
 
+    .clustered-pct {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--amber-text);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+
     .clustered-bars {
       display: flex;
       align-items: flex-end;
       justify-content: center;
       gap: 2px;
       width: 100%;
-      height: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
     }
 
 
@@ -2551,7 +2573,6 @@
           <section class="card-panel">
             <h2 id="targetHeading" class="panel-title">Capaian target tracing</h2>
             <div id="target"></div>
-            <small id="targetNote" class="panel-footnote">Sumber: Capaian Lokus; seluruh populasi sesuai definisi sumber.</small>
           </section>
 
           <section class="card-panel">
@@ -2582,7 +2603,6 @@
               <span class="target-cluster-legend-item"><i class="target-cluster-swatch is-actual"></i><span id="legendActualColE">Jumlah Orang Dilakukan Tracing* (Kolom E)</span></span>
             </div>
             <div id="targetClusterChart"></div>
-            <small id="targetClusterNote" class="panel-footnote">Sumber: Sheet Capaian Lokus (Kolom B: Provinsi, Kolom D: Target Orang, Kolom E: Realisasi).</small>
           </section>
         </div>
       </div>
@@ -2680,6 +2700,7 @@
         targetLocus: 'Target lokus',
         targetPeople: 'Target orang',
         targetRealization: 'Realisasi',
+        targetProgressShort: 'Capaian',
         targetAchievement: 'Capaian terhadap target',
         targetClusterHeading: 'Target vs Realisasi Tracing per Provinsi',
         targetClusterSubheading: 'Perbandingan Target Orang dan Realisasi Tracing berdasarkan Capaian Lokus.',
@@ -2776,6 +2797,7 @@
         targetLocus: 'Target loci',
         targetPeople: 'Target individuals',
         targetRealization: 'Achievement',
+        targetProgressShort: 'Progress',
         targetAchievement: 'Progress toward target',
         targetClusterHeading: 'Target vs. Tracing Realization by Province',
         targetClusterSubheading: 'Comparison of Target Individuals and Tracing Realization from Capaian Lokus.',
@@ -2970,7 +2992,6 @@
       $('rankingSubheading').textContent = tr.rankingSubheading;
       updateRankSortButton();
       $('targetHeading').textContent = tr.targetHeading;
-      $('targetNote').textContent = tr.targetNote;
       if ($('targetClusterHeading')) $('targetClusterHeading').textContent = tr.targetClusterHeading;
       if ($('targetClusterSubheading')) $('targetClusterSubheading').textContent = tr.targetClusterSubheading;
       const tcSortSel = $('targetClusterSortBy');
@@ -2988,7 +3009,6 @@
       }
       if ($('legendTargetColD')) $('legendTargetColD').textContent = tr.legendTargetColD;
       if ($('legendActualColE')) $('legendActualColE').textContent = tr.legendActualColE;
-      if ($('targetClusterNote')) $('targetClusterNote').textContent = tr.targetClusterNote;
       updateTargetClusterSortButton();
       $('tableHeading').textContent = tr.tableHeading;
       $('tableSubheading').textContent = tr.tableSubheading;
@@ -3481,8 +3501,8 @@
           '<div class="target-stats">' +
             '<div class="target-stat"><small>' + esc(tr.targetPeople) + '</small><b>' + fmt(t) + '</b></div>' +
             '<div class="target-stat"><small>' + esc(tr.targetRealization) + '</small><b>' + fmt(act) + '</b></div>' +
+            '<div class="target-stat"><small>' + esc(tr.targetProgressShort) + '</small><b class="target-pct">' + fmt(pct(act, t)) + '%</b></div>' +
           '</div>' +
-          '<div class="target-pct">' + fmt(pct(act, t)) + '%</div>' +
           bars([{ name: tr.targetAchievement, v: act }], t);
 
       renderTargetClusteredChart(p);
@@ -3767,11 +3787,13 @@
       '</div>';
 
       const groupsHtml = items.map(x => {
-        const hTarget = x.targetVal > 0 ? Math.max(1.5, Math.min(100, (x.targetVal / rawMax) * 100)) : 0;
-        const hActual = x.actualVal > 0 ? Math.max(1.5, Math.min(100, (x.actualVal / rawMax) * 100)) : 0;
+        const hTarget = x.targetVal > 0 ? Math.max(2, Math.min(86, (x.targetVal / rawMax) * 86)) : 0;
+        const hActual = x.actualVal > 0 ? Math.max(2, Math.min(86, (x.actualVal / rawMax) * 86)) : 0;
         const isSel = selectedProv && (x.prov === selectedProv || keyNorm(x.prov) === keyNorm(selectedProv));
-        const tip = `${x.prov} — ${tr.clusterTooltipTarget}: ${fmt(x.targetVal)} | ${tr.clusterTooltipActual}: ${fmt(x.actualVal)} (${x.pctVal != null ? fmt(x.pctVal) + '%' : '-'})`;
+        const pctLabel = x.pctVal != null ? fmt(x.pctVal) + '%' : '-';
+        const tip = `${x.prov} — ${tr.clusterTooltipTarget}: ${fmt(x.targetVal)} | ${tr.clusterTooltipActual}: ${fmt(x.actualVal)} (${pctLabel})`;
         return '<div class="clustered-group' + (isSel ? ' is-selected' : '') + '" title="' + esc(tip) + '">' +
+          '<span class="clustered-pct">' + esc(pctLabel) + '</span>' +
           '<div class="clustered-bars">' +
             '<div class="clustered-col is-target" style="height:' + hTarget.toFixed(2) + '%"></div>' +
             '<div class="clustered-col is-actual" style="height:' + hActual.toFixed(2) + '%"></div>' +
