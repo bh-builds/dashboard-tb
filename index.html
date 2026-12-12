@@ -1151,6 +1151,31 @@
     }
 
 
+    .target-head-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+
+    .target-head-row .panel-title {
+      margin-bottom: 0;
+    }
+
+
+    .target-head-row .line {
+      display: inline-flex;
+      justify-content: flex-start;
+      align-items: baseline;
+      gap: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+
     /* Map Container */
     .map-head {
       display: flex;
@@ -2571,7 +2596,10 @@
 
         <div class="target-column-stack">
           <section class="card-panel">
-            <h2 id="targetHeading" class="panel-title">Capaian target tracing</h2>
+            <div class="target-head-row">
+              <h2 id="targetHeading" class="panel-title">Capaian target tracing</h2>
+              <span id="targetLocusLine" class="line"></span>
+            </div>
             <div id="target"></div>
           </section>
 
@@ -2579,7 +2607,6 @@
             <div class="target-cluster-head">
               <div>
                 <h2 id="targetClusterHeading" class="panel-title">Target vs Realisasi Tracing per Provinsi</h2>
-                <small id="targetClusterSubheading" class="rank-chart-sub">Perbandingan Target Orang dan Realisasi Tracing berdasarkan Capaian Lokus.</small>
               </div>
               <div class="target-cluster-controls">
                 <select id="targetClusterSortBy" class="target-sort-select" aria-label="Urutkan grafik target vs realisasi">
@@ -2703,7 +2730,6 @@
         targetProgressShort: 'Capaian',
         targetAchievement: 'Capaian terhadap target',
         targetClusterHeading: 'Target vs Realisasi Tracing per Provinsi',
-        targetClusterSubheading: 'Perbandingan Target Orang dan Realisasi Tracing berdasarkan Capaian Lokus.',
         targetClusterSortAria: 'Urutkan grafik target vs realisasi',
         targetClusterOptTarget: 'Urut: Target Orang',
         targetClusterOptActual: 'Urut: Realisasi',
@@ -2800,7 +2826,6 @@
         targetProgressShort: 'Progress',
         targetAchievement: 'Progress toward target',
         targetClusterHeading: 'Target vs. Tracing Realization by Province',
-        targetClusterSubheading: 'Comparison of Target Individuals and Tracing Realization from Capaian Lokus.',
         targetClusterSortAria: 'Sort target vs realization chart',
         targetClusterOptTarget: 'Sort: Target Individuals',
         targetClusterOptActual: 'Sort: Realization',
@@ -2993,7 +3018,6 @@
       updateRankSortButton();
       $('targetHeading').textContent = tr.targetHeading;
       if ($('targetClusterHeading')) $('targetClusterHeading').textContent = tr.targetClusterHeading;
-      if ($('targetClusterSubheading')) $('targetClusterSubheading').textContent = tr.targetClusterSubheading;
       const tcSortSel = $('targetClusterSortBy');
       if (tcSortSel) {
         tcSortSel.setAttribute('aria-label', tr.targetClusterSortAria);
@@ -3495,10 +3519,16 @@
       const t = sum('t'), act = sum('a');
 
 
+      const locusLineEl = $('targetLocusLine');
+      if (locusLineEl) {
+        locusLineEl.innerHTML = d
+          ? ''
+          : '(' + esc(tr.targetLocus) + ' : <b>' + fmt(sum('l')) + '</b>)';
+      }
+
       $('target').innerHTML = d
         ? '<p class="panel-footnote">' + esc(tr.targetDistrictUnavailable) + '</p>'
-        : '<div class="line"><span>' + esc(tr.targetLocus) + '</span><b>' + fmt(sum('l')) + '</b></div>' +
-          '<div class="target-stats">' +
+        : '<div class="target-stats">' +
             '<div class="target-stat"><small>' + esc(tr.targetPeople) + '</small><b>' + fmt(t) + '</b></div>' +
             '<div class="target-stat"><small>' + esc(tr.targetRealization) + '</small><b>' + fmt(act) + '</b></div>' +
             '<div class="target-stat"><small>' + esc(tr.targetProgressShort) + '</small><b class="target-pct">' + fmt(pct(act, t)) + '%</b></div>' +
