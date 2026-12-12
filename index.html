@@ -1135,14 +1135,20 @@
     .bar i {
       display: block;
       height: 100%;
-      background: linear-gradient(90deg, var(--brand-cyan), var(--brand-mint), var(--brand-emerald), var(--brand-teal));
+      background: var(--brand-teal);
       border-radius: 99px;
       transition: width 0.35s ease;
     }
 
 
-    #target .bar i {
-      background: linear-gradient(90deg, var(--brand-lime), var(--brand-olive), var(--brand-amber));
+    html.dark .bar i {
+      background: var(--brand-cyan);
+    }
+
+
+    #target .bar i,
+    html.dark #target .bar i {
+      background: var(--brand-amber);
     }
 
 
@@ -1319,7 +1325,7 @@
       width: 135px;
       height: 9px;
       border-radius: 99px;
-      background: linear-gradient(90deg, var(--brand-cream) 0%, var(--brand-lime) 25%, var(--brand-emerald) 50%, var(--brand-mint) 75%, var(--brand-teal) 100%);
+      background: linear-gradient(90deg, var(--brand-cream) 0% 20%, var(--brand-lime) 20% 40%, var(--brand-emerald) 40% 60%, var(--brand-mint) 60% 80%, var(--brand-teal) 80% 100%);
       border: 1px solid var(--primary-border);
     }
 
@@ -1538,8 +1544,13 @@
       display: block;
       height: 100%;
       border-radius: 99px;
-      background: linear-gradient(90deg, var(--brand-cyan), var(--brand-mint), var(--brand-emerald), var(--brand-teal));
+      background: var(--brand-teal);
       transition: width 0.35s ease;
+    }
+
+
+    html.dark .rank-fill {
+      background: var(--brand-mint);
     }
 
 
@@ -1650,12 +1661,17 @@
 
 
     .target-cluster-swatch.is-target {
-      background: linear-gradient(180deg, var(--brand-cyan), var(--brand-mint), var(--brand-teal));
+      background: var(--brand-teal);
+    }
+
+
+    html.dark .target-cluster-swatch.is-target {
+      background: var(--brand-cyan);
     }
 
 
     .target-cluster-swatch.is-actual {
-      background: linear-gradient(180deg, var(--brand-olive), var(--brand-amber));
+      background: var(--brand-amber);
     }
 
 
@@ -1768,12 +1784,17 @@
 
 
     .clustered-col.is-target {
-      background: linear-gradient(180deg, var(--brand-cyan) 0%, var(--brand-mint) 52%, var(--brand-teal) 100%);
+      background: var(--brand-teal);
+    }
+
+
+    html.dark .clustered-col.is-target {
+      background: var(--brand-cyan);
     }
 
 
     .clustered-col.is-actual {
-      background: linear-gradient(180deg, var(--brand-lime) 0%, var(--brand-olive) 48%, var(--brand-amber) 100%);
+      background: var(--brand-amber);
     }
 
 
