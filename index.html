@@ -1911,16 +1911,101 @@
     }
 
 
+    .col-toggles-wrap {
+      margin-bottom: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+
+    .col-toggles-toggle {
+      display: none;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 40px;
+      padding: 9px 12px;
+      background: transparent;
+      border: 0;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+    }
+
+
+    .col-toggles-toggle:hover {
+      background: var(--surface-hover);
+    }
+
+
+    .col-toggles-toggle-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+
+    .col-toggles-toggle-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+
+    .col-toggles-count {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 99px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary-text);
+      border: 1px solid var(--primary-border);
+      font-variant-numeric: tabular-nums;
+    }
+
+
+    .col-toggles-toggle-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--primary-text);
+      flex-shrink: 0;
+    }
+
+
+    .col-toggles-chevron {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.2s ease;
+    }
+
+
+    .col-toggles-wrap.is-open .col-toggles-chevron {
+      transform: rotate(180deg);
+    }
+
+
     .col-toggles {
       display: grid;
       grid-template-columns: auto repeat(5, minmax(0, 1fr));
       gap: 8px 10px;
       align-items: stretch;
       padding: 12px 14px;
-      margin-bottom: 12px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
     }
 
 
@@ -2363,6 +2448,24 @@
     }
 
 
+    @media (max-width: 768px) {
+      .col-toggles-toggle {
+        display: flex;
+      }
+      .col-toggles {
+        display: none;
+        padding: 10px 12px 12px;
+        border-top: 1px solid var(--border);
+      }
+      .col-toggles-wrap.is-open .col-toggles {
+        display: grid;
+      }
+      .col-toggles-title {
+        display: none;
+      }
+    }
+
+
     @media (max-width: 600px) {
       .brand-title {
         font-size: 15.5px;
@@ -2692,7 +2795,21 @@
           </div>
         </div>
         <p id="tablecount" class="tablecount"></p>
-        <div id="columnToggles" class="col-toggles" aria-label="Tampilkan atau sembunyikan kolom"></div>
+        <div id="columnTogglesWrap" class="col-toggles-wrap">
+          <button id="columnTogglesBtn" type="button" class="col-toggles-toggle" aria-expanded="false" aria-controls="columnToggles">
+            <span class="col-toggles-toggle-left">
+              <span id="colTogglesMobileTitle" class="col-toggles-toggle-label">Kolom Indikator</span>
+              <span id="colTogglesCount" class="col-toggles-count">0/0</span>
+            </span>
+            <span class="col-toggles-toggle-right">
+              <span id="colTogglesActionText">Tampilkan</span>
+              <svg class="col-toggles-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/>
+              </svg>
+            </span>
+          </button>
+          <div id="columnToggles" class="col-toggles" aria-label="Tampilkan atau sembunyikan kolom"></div>
+        </div>
         <div class="scroll" id="table"></div>
       </section>
     </main>
@@ -2793,6 +2910,9 @@
         resetFiltersBtn: 'Reset filter',
         tableCount: n => `${n} wilayah ditampilkan`,
         columnsTitle: 'Kolom:',
+        columnsMobileTitle: 'Kolom Indikator',
+        columnsShow: 'Tampilkan',
+        columnsHide: 'Sembunyikan',
         comboEmpty: 'Tidak ada hasil yang cocok',
         colProvince: 'Provinsi',
         colDistrict: 'Kabupaten/Kota',
@@ -2889,6 +3009,9 @@
         resetFiltersBtn: 'Reset filters',
         tableCount: n => `${n} regions displayed`,
         columnsTitle: 'Columns:',
+        columnsMobileTitle: 'Indicator Columns',
+        columnsShow: 'Show',
+        columnsHide: 'Hide',
         comboEmpty: 'No matching results',
         colProvince: 'Province',
         colDistrict: 'District/City',
@@ -3084,6 +3207,7 @@
       $('search').placeholder = tr.searchPlaceholder;
       $('search').setAttribute('aria-label', tr.searchAria);
       $('resetFilters').textContent = tr.resetFiltersBtn;
+      updateColumnTogglesHeader();
       updateLangButtons();
     }
 
@@ -3591,6 +3715,37 @@
     }
 
 
+    let colTogglesMobileOpen = false;
+
+
+    function updateColumnTogglesHeader() {
+      const tr = tStr();
+      const wrap = $('columnTogglesWrap');
+      const btn = $('columnTogglesBtn');
+      const titleEl = $('colTogglesMobileTitle');
+      const countEl = $('colTogglesCount');
+      const actionEl = $('colTogglesActionText');
+      if (wrap) wrap.classList.toggle('is-open', colTogglesMobileOpen);
+      if (btn) btn.setAttribute('aria-expanded', colTogglesMobileOpen ? 'true' : 'false');
+      if (titleEl) titleEl.textContent = tr.columnsMobileTitle;
+      if (actionEl) actionEl.textContent = colTogglesMobileOpen ? tr.columnsHide : tr.columnsShow;
+      if (countEl && tableRows.length) {
+        const total = Math.max(0, tableRows[0].length - 2);
+        let visible = 0;
+        for (let i = 2; i < tableRows[0].length; i++) {
+          if (!hiddenColumns.has(i)) visible++;
+        }
+        countEl.textContent = `${visible}/${total}`;
+      }
+    }
+
+
+    $('columnTogglesBtn')?.addEventListener('click', () => {
+      colTogglesMobileOpen = !colTogglesMobileOpen;
+      updateColumnTogglesHeader();
+    });
+
+
     function renderColumnToggles() {
       if (!tableRows.length) return;
       const headers = tableRows[0];
@@ -3613,6 +3768,7 @@
             '</label>' +
           '</div>';
         }).join('');
+      updateColumnTogglesHeader();
     }
 
 
@@ -3622,6 +3778,7 @@
       const colIdx = Number(cb.dataset.colIdx);
       if (!cb.checked) hiddenColumns.add(colIdx);
       else hiddenColumns.delete(colIdx);
+      updateColumnTogglesHeader();
       drawTable();
     });
 
