@@ -1870,38 +1870,23 @@
 
 
     .table-group-label {
-      font-size: 12px;
       font-weight: 600;
-      color: var(--text-secondary);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
       white-space: nowrap;
       margin: 0;
     }
 
 
-    .table-group-select {
-      min-height: 36px;
-      padding: 6px 10px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      border-radius: var(--radius-sm);
-      background: var(--surface);
-      color: var(--text-main);
-      border: 1px solid var(--border-strong);
+    .table-group-control .combo {
+      width: 175px;
+    }
+
+
+    .table-group-control .combo-input {
       cursor: pointer;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
-
-
-    .table-group-select:hover {
-      border-color: var(--primary-border);
-      background: var(--primary-light);
-    }
-
-
-    .table-group-select:focus-visible {
-      outline: 2px solid var(--primary-text);
-      outline-offset: 2px;
     }
 
 
@@ -2527,8 +2512,9 @@
         flex: 1 1 100%;
         justify-content: space-between;
       }
-      .table-group-select {
+      .table-group-control .combo {
         flex: 1 1 auto;
+        width: auto;
       }
       .table-actions {
         flex: 1 1 100%;
@@ -2843,11 +2829,14 @@
             <small id="tableSubheading" class="table-sub">Klik judul kolom untuk mengurutkan data.</small>
           </div>
           <div class="table-group-control">
-            <label id="tableGroupLabel" for="tableGroupBy" class="table-group-label">Kelompokkan :</label>
-            <select id="tableGroupBy" class="table-group-select" aria-label="Kelompokkan rincian wilayah">
-              <option value="district" selected>Kabupaten/Kota</option>
-              <option value="province">Provinsi</option>
-            </select>
+            <label id="tableGroupLabel" for="tableGroupInput" class="table-group-label">Kelompokkan :</label>
+            <div class="combo" id="tableGroupCombo">
+              <div class="combo-control">
+                <input id="tableGroupInput" class="combo-input" type="text" readonly autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Kelompokkan rincian wilayah">
+                <svg class="combo-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+              </div>
+              <div class="combo-menu" role="listbox"></div>
+            </div>
           </div>
           <div class="table-actions">
             <input id="search" class="search-input" type="search" placeholder="Cari provinsi / kabupaten..." aria-label="Cari wilayah">
@@ -3273,14 +3262,7 @@
       $('tableHeading').textContent = tr.tableHeading;
       $('tableSubheading').textContent = tr.tableSubheading;
       if ($('tableGroupLabel')) $('tableGroupLabel').textContent = tr.tableGroupLabel;
-      const tgSel = $('tableGroupBy');
-      if (tgSel) {
-        tgSel.setAttribute('aria-label', tr.tableGroupAria);
-        Array.from(tgSel.options).forEach(opt => {
-          if (opt.value === 'province') opt.textContent = tr.tableGroupOptProvince;
-          else if (opt.value === 'district') opt.textContent = tr.tableGroupOptDistrict;
-        });
-      }
+      if ($('tableGroupInput')) $('tableGroupInput').setAttribute('aria-label', tr.tableGroupAria);
       $('search').placeholder = tr.searchPlaceholder;
       $('search').setAttribute('aria-label', tr.searchAria);
       $('resetFilters').textContent = tr.resetFiltersBtn;
@@ -3442,7 +3424,7 @@
           if (!isOpen) { openMenu(true); return; }
           if (opts.length) {
             activeIndex = (activeIndex + (e.key === 'ArrowDown' ? 1 : opts.length - 1)) % opts.length;
-            renderMenu(input.value === getSelected().label ? '' : input.value);
+            renderMenu((input.readOnly || input.value === getSelected().label) ? '' : input.value);
             menu.querySelector('.combo-option.active')?.scrollIntoView({ block: 'nearest' });
           }
         } else if (e.key === 'Enter' && isOpen && opts.length) {
@@ -3499,6 +3481,29 @@
     });
     const groupSelect = createSearchableSelect('groupCombo', () => { metrics(); render(false); });
     const metricSelect = createSearchableSelect('metricCombo', () => render(false));
+    const tableGroupSelect = createSearchableSelect('tableGroupCombo', val => {
+      const prevTextCols = tableTextColCount;
+      tableGroupBy = val === 'province' ? 'province' : 'district';
+      const nextTextCols = tableGroupBy === 'province' ? 1 : 2;
+      if (sortColIdx >= prevTextCols) {
+        sortColIdx = sortColIdx - prevTextCols + nextTextCols;
+      } else if (sortColIdx >= nextTextCols) {
+        sortColIdx = 0;
+        sortDir = 1;
+      }
+      if (!db) return;
+      const tr = tStr();
+      const p = provinceSelect.value;
+      const d = districtSelect.value;
+      const g = groupSelect.value;
+      const f = defs[g];
+      const rows = db.data.filter(r => (!p || r.p === p) && (!d || r.d === d));
+      const labels = [...f.labels, ...tr.derivedMetrics];
+      const shortLabels = [...tr.shortTableLabels[g], ...tr.shortDerivedMetrics];
+      buildBreakdownTableData(rows, g, f, labels, shortLabels, tr);
+      renderColumnToggles();
+      drawTable();
+    });
 
 
     function populateGroupOptions() {
@@ -3513,7 +3518,19 @@
     }
 
 
+    function populateTableGroupOptions() {
+      const tr = tStr();
+      const cur = tableGroupSelect.value || 'district';
+      tableGroupSelect.setOptions([
+        { value: 'district', label: tr.tableGroupOptDistrict },
+        { value: 'province', label: tr.tableGroupOptProvince }
+      ]);
+      tableGroupSelect.value = cur;
+    }
+
+
     populateGroupOptions();
+    populateTableGroupOptions();
 
 
     const PROVINCE_ORDER = [
@@ -3731,7 +3748,7 @@
       metrics();
       $('search').value = '';
       tableGroupBy = 'district';
-      if ($('tableGroupBy')) $('tableGroupBy').value = 'district';
+      tableGroupSelect.value = 'district';
       hiddenColumns.clear();
       sortColIdx = 0;
       sortDir = 1;
@@ -3814,31 +3831,6 @@
         tableShortHeaders = [tr.colProvince, tr.colDistrict, ...shortLabels];
       }
     }
-
-
-    $('tableGroupBy')?.addEventListener('change', e => {
-      const prevTextCols = tableTextColCount;
-      tableGroupBy = e.target.value === 'province' ? 'province' : 'district';
-      const nextTextCols = tableGroupBy === 'province' ? 1 : 2;
-      if (sortColIdx >= prevTextCols) {
-        sortColIdx = sortColIdx - prevTextCols + nextTextCols;
-      } else if (sortColIdx >= nextTextCols) {
-        sortColIdx = 0;
-        sortDir = 1;
-      }
-      if (!db) return;
-      const tr = tStr();
-      const p = provinceSelect.value;
-      const d = districtSelect.value;
-      const g = groupSelect.value;
-      const f = defs[g];
-      const rows = db.data.filter(r => (!p || r.p === p) && (!d || r.d === d));
-      const labels = [...f.labels, ...tr.derivedMetrics];
-      const shortLabels = [...tr.shortTableLabels[g], ...tr.shortDerivedMetrics];
-      buildBreakdownTableData(rows, g, f, labels, shortLabels, tr);
-      renderColumnToggles();
-      drawTable();
-    });
 
 
     function updateColumnTogglesHeader() {
@@ -4194,6 +4186,7 @@
       localStorage.setItem('tb_ckg_lang', currentLang);
       applyStaticTranslations();
       populateGroupOptions();
+      populateTableGroupOptions();
       if (db) {
         const curProv = provinceSelect.value;
         const curDist = districtSelect.value;
